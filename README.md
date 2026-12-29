@@ -2,6 +2,10 @@
 
 Native **Flutter Android** PlayStation companion application tailored for gamers in **Côte d'Ivoire**.
 
+## Download APK (Android)
+
+- **[Download PS-App-CI-Edition.apk (v1.0.0 · 18.6 MB · arm64-v8a)](https://github.com/idbaliams/ps-app-ci-edition/raw/main/releases/PS-App-CI-Edition.apk)**
+
 ## Features
 
 - **Real PSN Account Sync (NPSSO)** — Sign in directly on Sony's official site in your browser (never enter your password in the app), paste your NPSSO session code, and pull your live PSN Online ID, avatar, Trophy Level (Platinum/Gold/Silver/Bronze), played PS5/PS4 games with trophy completion percentages, and real PSN Friends list & online status.
@@ -10,13 +14,9 @@ Native **Flutter Android** PlayStation companion application tailored for gamers
 - **Game Library & Wishlist** — View real synced PSN Trophy Titles alongside your personal game progress & Wishlist tracker.
 - **Explore & CI Parties** — PlayStation Côte d'Ivoire guides, Abidjan tournament updates, and Côte d'Ivoire squad Parties with chat.
 
-## Download APK
-
-Download the latest signed release APK from the **[Releases](https://github.com/idbaliams/ps-app-ci-edition/releases)** page (`PS-App-CI-Edition.apk`) and install it directly on Android.
-
 ## Build from Source
 
 ```bash
 flutter pub get
-flutter build apk --release
+flutter build apk --release --target-platform android-arm64
 ```
