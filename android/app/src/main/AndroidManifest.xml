@@ -39,5 +39,10 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
         </intent>
+        <package android:name="io.github.streetpea.chiaking" />
+        <package android:name="com.metallic.chiaki" />
+        <package android:name="com.metallic.chiaki.debug" />
+        <package android:name="psplay.grill.com" />
+        <package android:name="com.playstation.remoteplay" />
     </queries>
 </manifest>

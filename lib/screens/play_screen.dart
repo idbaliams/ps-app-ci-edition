@@ -5,6 +5,7 @@ import '../models/ps_models.dart';
 import '../services/app_state.dart';
 import '../theme/ps_theme.dart';
 import '../widgets/ps_widgets.dart';
+import 'console_control_screen.dart';
 import 'psn_link_screen.dart';
 import 'social_screen.dart';
 
@@ -305,16 +306,16 @@ class PlayScreen extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: _quickPill(
-                icon: Icons.wifi_tethering_rounded,
-                label: s.consoles.isNotEmpty
-                    ? s.consoles.first.hostName
-                    : 'Scan PS5 / PS4',
+                icon: Icons.gamepad_rounded,
+                label: 'PS5 Control Hub',
                 sublabel: s.consoles.isNotEmpty
-                    ? s.consoles.first.statusText
-                    : 'Same Wi-Fi Wake',
+                    ? '${s.consoles.first.hostName} · Wake'
+                    : 'Wake & Remote Play',
                 accent: PsColors.ciOrange,
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => PsnLinkScreen(state: s)),
+                  MaterialPageRoute(
+                    builder: (_) => ConsoleControlScreen(state: s),
+                  ),
                 ),
               ),
             ),

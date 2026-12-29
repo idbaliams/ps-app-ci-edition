@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'models/ps_models.dart';
+import 'screens/console_control_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/play_screen.dart';
@@ -164,7 +165,20 @@ class _PsAppCiEditionState extends State<PsAppCiEdition> {
                             ),
                           ),
 
-                          // Official PS App Right Cluster: Friends, Messages/Parties, Link Console
+                          // Official PS App Right Cluster: PS5 Control Hub, Friends, Messages/Parties
+                          PsCircleIconBtn(
+                            icon: Icons.gamepad_rounded,
+                            tooltip: 'PS5 Control Hub (Wake & Remote Play)',
+                            showBadge: !_state.isPsnLinked,
+                            badgeColor: PsColors.ciOrange,
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    ConsoleControlScreen(state: _state),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
                           PsCircleIconBtn(
                             icon: Icons.people_outline_rounded,
                             tooltip: 'Friends',
@@ -186,18 +200,6 @@ class _PsAppCiEditionState extends State<PsAppCiEdition> {
                               MaterialPageRoute(
                                 builder: (_) =>
                                     SocialScreen(state: _state, initialTab: 1),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          PsCircleIconBtn(
-                            icon: Icons.settings_input_antenna_rounded,
-                            tooltip: 'Link PSN & Scan PS5/PS4',
-                            showBadge: !_state.isPsnLinked,
-                            badgeColor: PsColors.ciOrange,
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => PsnLinkScreen(state: _state),
                               ),
                             ),
                           ),
