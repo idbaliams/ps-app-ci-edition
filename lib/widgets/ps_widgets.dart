@@ -3,6 +3,23 @@ import 'package:flutter/material.dart';
 import '../models/ps_models.dart';
 import '../theme/ps_theme.dart';
 
+/// Signature PlayStation DualSense lightbar glowing in Côte d'Ivoire flag colors.
+class CiLightbar extends StatelessWidget {
+  final double height;
+  const CiLightbar({super.key, this.height = 2.5});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: PsColors.ciLightbarGradient,
+      ),
+    );
+  }
+}
+
 class CiFlagBadge extends StatelessWidget {
   final String label;
   const CiFlagBadge({super.key, this.label = 'CI Edition'});
@@ -10,11 +27,11 @@ class CiFlagBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -25,15 +42,15 @@ class CiFlagBadge extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ColoredBox(
-                  color: Color(0xFFFF8200),
+                  color: PsColors.ciOrange,
                   child: SizedBox(width: 5, height: 10),
                 ),
                 ColoredBox(
-                  color: Colors.white,
+                  color: PsColors.ciWhite,
                   child: SizedBox(width: 5, height: 10),
                 ),
                 ColoredBox(
-                  color: Color(0xFF009E60),
+                  color: PsColors.ciGreen,
                   child: SizedBox(width: 5, height: 10),
                 ),
               ],
@@ -43,12 +60,70 @@ class CiFlagBadge extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              color: Color(0xFF7DD3FC),
+              color: Colors.white,
               fontSize: 11,
               fontWeight: FontWeight.w700,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Official PlayStation App style circular icon button used in top app bar.
+class PsCircleIconBtn extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final bool showBadge;
+  final Color? badgeColor;
+
+  const PsCircleIconBtn({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.showBadge = false,
+    this.badgeColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(999),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: PsColors.card,
+                shape: BoxShape.circle,
+                border: Border.all(color: PsColors.border),
+              ),
+              child: Icon(icon, size: 19, color: Colors.white),
+            ),
+            if (showBadge)
+              Positioned(
+                right: 1,
+                top: 1,
+                child: Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    color: badgeColor ?? PsColors.ciOrange,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: PsColors.bg, width: 1.5),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -83,35 +158,32 @@ class TrophySummaryCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: PsColors.card,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: PsColors.border),
       ),
       child: Row(
         children: [
           SizedBox(
-            width: 76,
-            height: 76,
+            width: 72,
+            height: 72,
             child: CustomPaint(
-              painter: _RingPainter(pct / 100.0),
+              painter: _CiRingPainter(pct / 100.0),
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'LVL',
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        color: PsColors.textMuted,
-                        letterSpacing: 1,
-                      ),
+                    const Icon(
+                      Icons.star_rounded,
+                      size: 13,
+                      color: PsColors.ciOrange,
                     ),
                     Text(
                       '$level',
                       style: const TextStyle(
-                        fontSize: 20,
+                        fontSize: 19,
                         fontWeight: FontWeight.w900,
                         color: Colors.white,
+                        height: 1.1,
                       ),
                     ),
                   ],
@@ -126,17 +198,11 @@ class TrophySummaryCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(
-                      Icons.emoji_events_rounded,
-                      color: PsColors.psElectric,
-                      size: 16,
-                    ),
-                    const SizedBox(width: 6),
                     const Text(
                       'Trophies',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
-                        fontSize: 14,
+                        fontSize: 15,
                         color: Colors.white,
                       ),
                     ),
@@ -144,19 +210,19 @@ class TrophySummaryCard extends StatelessWidget {
                     if (isRealSynced)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
+                          horizontal: 7,
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: PsColors.online.withValues(alpha: 0.18),
+                          color: PsColors.ciGreen.withValues(alpha: 0.22),
                           borderRadius: BorderRadius.circular(99),
                         ),
                         child: const Text(
                           'PSN LIVE',
                           style: TextStyle(
-                            fontSize: 9,
+                            fontSize: 9.5,
                             fontWeight: FontWeight.w800,
-                            color: PsColors.online,
+                            color: PsColors.ciGreenBright,
                           ),
                         ),
                       ),
@@ -164,7 +230,7 @@ class TrophySummaryCard extends StatelessWidget {
                     Text(
                       '$total total',
                       style: const TextStyle(
-                        fontSize: 11,
+                        fontSize: 11.5,
                         color: PsColors.textMuted,
                         fontWeight: FontWeight.w600,
                       ),
@@ -196,8 +262,8 @@ class TrophySummaryCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(12),
+          color: Colors.white.withValues(alpha: 0.045),
+          borderRadius: BorderRadius.circular(11),
         ),
         child: Column(
           children: [
@@ -225,36 +291,46 @@ class TrophySummaryCard extends StatelessWidget {
   }
 }
 
-class _RingPainter extends CustomPainter {
+class _CiRingPainter extends CustomPainter {
   final double fraction;
-  _RingPainter(this.fraction);
+  _CiRingPainter(this.fraction);
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = (size.width / 2) - 5;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
     final bgPaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.1)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 6;
+      ..strokeWidth = 5.5;
+
     final fgPaint = Paint()
-      ..color = PsColors.psElectric
+      ..shader = const SweepGradient(
+        colors: [
+          PsColors.ciOrange,
+          PsColors.ciWhite,
+          PsColors.ciGreen,
+          PsColors.ciOrange,
+        ],
+      ).createShader(rect)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 6
+      ..strokeWidth = 5.5
       ..strokeCap = StrokeCap.round;
 
     canvas.drawCircle(center, radius, bgPaint);
     canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
+      rect,
       -math.pi / 2,
-      2 * math.pi * fraction.clamp(0.05, 1.0),
+      2 * math.pi * fraction.clamp(0.08, 1.0),
       false,
       fgPaint,
     );
   }
 
   @override
-  bool shouldRepaint(covariant _RingPainter oldDelegate) =>
+  bool shouldRepaint(covariant _CiRingPainter oldDelegate) =>
       oldDelegate.fraction != fraction;
 }
 
@@ -277,7 +353,7 @@ class GameBoxArt extends StatelessWidget {
     this.badge = '',
     this.discountPercent = 0,
     this.category = 'game',
-    this.height = 128,
+    this.height = 124,
   });
 
   @override
@@ -285,7 +361,7 @@ class GameBoxArt extends StatelessWidget {
     return Container(
       height: height,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -300,7 +376,7 @@ class GameBoxArt extends StatelessWidget {
             bottom: -12,
             child: Icon(
               Icons.sports_esports_rounded,
-              size: 86,
+              size: 82,
               color: Colors.white.withValues(alpha: 0.10),
             ),
           ),
@@ -314,7 +390,7 @@ class GameBoxArt extends StatelessWidget {
                     if (category == 'psplus')
                       _chip('PS PLUS', const Color(0xFFFACC15), Colors.black)
                     else if (category == 'card')
-                      _chip('PSN CARD', Colors.white, PsColors.psDeep)
+                      _chip('PSN CARD', Colors.white, Colors.black)
                     else ...[
                       if (platforms.contains('PS5'))
                         _chip('PS5', Colors.white, Colors.black),
@@ -322,11 +398,11 @@ class GameBoxArt extends StatelessWidget {
                           platforms.contains('PS4'))
                         const SizedBox(width: 4),
                       if (platforms.contains('PS4'))
-                        _chip('PS4', PsColors.psBlue, Colors.white),
+                        _chip('PS4', PsColors.ciOrange, Colors.black),
                     ],
                     const Spacer(),
                     if (discountPercent > 0)
-                      _chip('-$discountPercent%', PsColors.psElectric, Colors.black),
+                      _chip('-$discountPercent%', PsColors.ciGreen, Colors.white),
                   ],
                 ),
                 const Spacer(),
@@ -338,7 +414,7 @@ class GameBoxArt extends StatelessWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.35),
+                      color: Colors.black.withValues(alpha: 0.40),
                       borderRadius: BorderRadius.circular(99),
                     ),
                     child: Text(
@@ -376,7 +452,7 @@ class GameBoxArt extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(5),
       ),
       child: Text(
         text,
@@ -405,12 +481,12 @@ class ConsoleTileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statusColor =
-        console.isAwake ? PsColors.online : const Color(0xFFF59E0B);
+        console.isAwake ? PsColors.ciGreenBright : PsColors.ciOrange;
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: PsColors.cardAlt,
+        color: PsColors.card,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: statusColor.withValues(alpha: 0.35),
@@ -422,13 +498,13 @@ class ConsoleTileCard extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: PsColors.psBlue.withValues(alpha: 0.2),
+              color: statusColor.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.tv_rounded,
-              color: PsColors.psElectric,
-              size: 24,
+              color: statusColor,
+              size: 22,
             ),
           ),
           const SizedBox(width: 12),
@@ -444,15 +520,15 @@ class ConsoleTileCard extends StatelessWidget {
                         vertical: 1.5,
                       ),
                       decoration: BoxDecoration(
-                        color: console.isPs5 ? Colors.white : PsColors.psBlue,
+                        color: console.isPs5 ? Colors.white : PsColors.ciOrange,
                         borderRadius: BorderRadius.circular(5),
                       ),
                       child: Text(
                         console.isPs5 ? 'PS5' : 'PS4',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w900,
-                          color: console.isPs5 ? Colors.black : Colors.white,
+                          color: Colors.black,
                         ),
                       ),
                     ),
@@ -499,7 +575,7 @@ class ConsoleTileCard extends StatelessWidget {
           FilledButton.icon(
             onPressed: onWake,
             style: FilledButton.styleFrom(
-              backgroundColor: PsColors.psBlue,
+              backgroundColor: PsColors.ciGreen,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               minimumSize: Size.zero,
@@ -508,7 +584,7 @@ class ConsoleTileCard extends StatelessWidget {
             icon: const Icon(Icons.power_settings_new_rounded, size: 15),
             label: const Text(
               'Wake',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
             ),
           ),
           if (onRemove != null) ...[

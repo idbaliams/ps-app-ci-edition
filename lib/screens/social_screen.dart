@@ -7,20 +7,40 @@ import 'psn_link_screen.dart';
 
 class SocialScreen extends StatefulWidget {
   final AppState state;
-  const SocialScreen({super.key, required this.state});
+  final int initialTab;
+  const SocialScreen({
+    super.key,
+    required this.state,
+    this.initialTab = 0,
+  });
 
   @override
   State<SocialScreen> createState() => _SocialScreenState();
 }
 
 class _SocialScreenState extends State<SocialScreen> {
-  int _subTab = 0; // 0 = PSN Friends, 1 = CI Parties
+  late int _subTab;
+
+  @override
+  void initState() {
+    super.initState();
+    _subTab = widget.initialTab;
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = widget.state;
 
-    return ListView(
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          _subTab == 0 ? 'Friends' : 'Parties & Messages',
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
+        ),
+      ),
+      body: AnimatedBuilder(
+        animation: s,
+        builder: (context, _) => ListView(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
       children: [
         Row(
@@ -362,6 +382,8 @@ class _SocialScreenState extends State<SocialScreen> {
           }),
         ],
       ],
+    ),
+      ),
     );
   }
 

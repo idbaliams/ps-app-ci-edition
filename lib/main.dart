@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'models/ps_models.dart';
 import 'screens/explore_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/play_screen.dart';
 import 'screens/psn_link_screen.dart';
+import 'screens/search_screen.dart';
 import 'screens/social_screen.dart';
 import 'screens/store_screen.dart';
 import 'services/app_state.dart';
@@ -38,6 +40,13 @@ class _PsAppCiEditionState extends State<PsAppCiEdition> {
     super.dispose();
   }
 
+  Future<void> _openOfficialStoreForItem(StoreItem item) async {
+    final region = _state.localStoreRegion == 'US' ? 'en-us' : 'fr-fr';
+    final query = Uri.encodeComponent(item.title);
+    final uri = Uri.parse('https://store.playstation.com/$region/search/$query');
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -48,75 +57,161 @@ class _PsAppCiEditionState extends State<PsAppCiEdition> {
         animation: _state,
         builder: (context, _) {
           return Scaffold(
-            appBar: AppBar(
-              titleSpacing: 14,
-              title: Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(11),
-                      gradient: const LinearGradient(
-                        colors: [PsColors.psBlue, PsColors.psDeep],
+            appBar: PreferredSize(
+              preferredSize: const Size.fromHeight(62),
+              child: SafeArea(
+                bottom: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
+                      child: Row(
+                        children: [
+                          // Official PS App Left Profile Avatar + Online ID + Trophy Level
+                          Expanded(
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(99),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => PsnLinkScreen(state: _state),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(2),
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: PsColors.ciLightbarGradient,
+                                    ),
+                                    child: Stack(
+                                      children: [
+                                        CircleAvatar(
+                                          radius: 19,
+                                          backgroundColor: PsColors.card,
+                                          backgroundImage: (_state.psnAccount
+                                                      ?.avatarUrl.isNotEmpty ??
+                                                  false)
+                                              ? NetworkImage(
+                                                  _state.psnAccount!.avatarUrl,
+                                                )
+                                              : const AssetImage(
+                                                  'assets/ps_ci_icon.png',
+                                                ) as ImageProvider,
+                                        ),
+                                        Positioned(
+                                          right: 0,
+                                          bottom: 0,
+                                          child: Container(
+                                            width: 10,
+                                            height: 10,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: _state.isPsnLinked
+                                                  ? PsColors.ciGreenBright
+                                                  : PsColors.ciOrange,
+                                              border: Border.all(
+                                                color: PsColors.bg,
+                                                width: 1.8,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          _state.activeOnlineId,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w900,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.star_rounded,
+                                              size: 12,
+                                              color: PsColors.ciOrange,
+                                            ),
+                                            const SizedBox(width: 3),
+                                            Text(
+                                              'LVL ${_state.displayTrophyLevel} · PS App CI',
+                                              style: const TextStyle(
+                                                fontSize: 11,
+                                                color: PsColors.textMuted,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          // Official PS App Right Cluster: Friends, Messages/Parties, Link Console
+                          PsCircleIconBtn(
+                            icon: Icons.people_outline_rounded,
+                            tooltip: 'Friends',
+                            showBadge:
+                                _state.psnFriends.any((f) => f.isOnline),
+                            badgeColor: PsColors.ciGreenBright,
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    SocialScreen(state: _state, initialTab: 0),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          PsCircleIconBtn(
+                            icon: Icons.chat_bubble_outline_rounded,
+                            tooltip: 'Parties & Messages',
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    SocialScreen(state: _state, initialTab: 1),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          PsCircleIconBtn(
+                            icon: Icons.settings_input_antenna_rounded,
+                            tooltip: 'Link PSN & Scan PS5/PS4',
+                            showBadge: !_state.isPsnLinked,
+                            badgeColor: PsColors.ciOrange,
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => PsnLinkScreen(state: _state),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    child: const Icon(
-                      Icons.sports_esports_rounded,
-                      size: 19,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'PS App CI Edition',
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      Text(
-                        _state.isPsnLinked
-                            ? 'PSN: ${_state.activeOnlineId}'
-                            : 'Tap Link icon for PSN & PS5/PS4',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          color: _state.isPsnLinked
-                              ? PsColors.online
-                              : PsColors.textMuted,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              actions: [
-                IconButton(
-                  tooltip: 'Link PSN & Scan PS4/PS5',
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => PsnLinkScreen(state: _state),
-                      ),
-                    );
-                  },
-                  icon: Badge(
-                    isLabelVisible: !_state.isPsnLinked,
-                    backgroundColor: PsColors.psElectric,
-                    smallSize: 8,
-                    child: const Icon(Icons.link_rounded),
-                  ),
+                    const CiLightbar(height: 2),
+                  ],
                 ),
-                const SizedBox(width: 4),
-              ],
+              ),
             ),
             body: !_state.initialized
                 ? const Center(
-                    child: CircularProgressIndicator(color: PsColors.psElectric),
+                    child: CircularProgressIndicator(color: PsColors.ciOrange),
                   )
                 : IndexedStack(
                     index: _tabIndex,
@@ -137,54 +232,65 @@ class _PsAppCiEditionState extends State<PsAppCiEdition> {
                         state: _state,
                         onOpenStore: () => setState(() => _tabIndex = 2),
                       ),
-                      SocialScreen(state: _state),
+                      SearchScreen(
+                        state: _state,
+                        onOpenStoreItem: (item) =>
+                            _openStoreItemSheet(context, item),
+                      ),
                     ],
                   ),
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: _tabIndex,
-              backgroundColor: PsColors.surface,
-              indicatorColor: PsColors.psBlue.withValues(alpha: 0.25),
-              onDestinationSelected: (i) => setState(() => _tabIndex = i),
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.sports_esports_outlined),
-                  selectedIcon: Icon(
-                    Icons.sports_esports_rounded,
-                    color: PsColors.psElectric,
-                  ),
-                  label: 'Play',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.explore_outlined),
-                  selectedIcon: Icon(
-                    Icons.explore_rounded,
-                    color: PsColors.psElectric,
-                  ),
-                  label: 'Explore',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.shopping_bag_outlined),
-                  selectedIcon: Icon(
-                    Icons.shopping_bag_rounded,
-                    color: PsColors.psElectric,
-                  ),
-                  label: 'PS Store',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.grid_view_outlined),
-                  selectedIcon: Icon(
-                    Icons.grid_view_rounded,
-                    color: PsColors.psElectric,
-                  ),
-                  label: 'Library',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.people_outline_rounded),
-                  selectedIcon: Icon(
-                    Icons.people_rounded,
-                    color: PsColors.psElectric,
-                  ),
-                  label: 'Social',
+            bottomNavigationBar: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Divider(height: 1, color: PsColors.border),
+                NavigationBar(
+                  selectedIndex: _tabIndex,
+                  height: 66,
+                  backgroundColor: PsColors.surface,
+                  indicatorColor: PsColors.ciOrange.withValues(alpha: 0.22),
+                  onDestinationSelected: (i) => setState(() => _tabIndex = i),
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.sports_esports_outlined),
+                      selectedIcon: Icon(
+                        Icons.sports_esports_rounded,
+                        color: PsColors.ciOrange,
+                      ),
+                      label: 'Play',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.rocket_launch_outlined),
+                      selectedIcon: Icon(
+                        Icons.rocket_launch_rounded,
+                        color: PsColors.ciOrange,
+                      ),
+                      label: 'Explore',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.shopping_bag_outlined),
+                      selectedIcon: Icon(
+                        Icons.shopping_bag_rounded,
+                        color: PsColors.ciOrange,
+                      ),
+                      label: 'PS Store',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.grid_view_outlined),
+                      selectedIcon: Icon(
+                        Icons.grid_view_rounded,
+                        color: PsColors.ciOrange,
+                      ),
+                      label: 'Library',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.search_outlined),
+                      selectedIcon: Icon(
+                        Icons.search_rounded,
+                        color: PsColors.ciOrange,
+                      ),
+                      label: 'Search',
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -274,7 +380,7 @@ class _PsAppCiEditionState extends State<PsAppCiEdition> {
                         'France Store: €${item.finalEur.toStringAsFixed(2)}   ·   USA Store: \$${item.finalUsd.toStringAsFixed(2)}',
                         style: const TextStyle(
                           fontSize: 12,
-                          color: PsColors.psElectric,
+                          color: PsColors.ciOrangeSoft,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -282,7 +388,27 @@ class _PsAppCiEditionState extends State<PsAppCiEdition> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () => _openOfficialStoreForItem(item),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: PsColors.ciGreen,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                  icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                  label: Text(
+                    'Open on Official PS Store (${_state.localStoreRegion})',
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
@@ -297,10 +423,13 @@ class _PsAppCiEditionState extends State<PsAppCiEdition> {
                         );
                       },
                       style: FilledButton.styleFrom(
-                        backgroundColor: PsColors.psBlue,
-                        foregroundColor: Colors.white,
+                        backgroundColor: Colors.white,
+                        foregroundColor: Colors.black,
                       ),
-                      child: const Text('Playing'),
+                      child: const Text(
+                        'Playing',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -335,8 +464,10 @@ class _PsAppCiEditionState extends State<PsAppCiEdition> {
                         );
                       },
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFF472B6),
-                        side: const BorderSide(color: Color(0x55F472B6)),
+                        foregroundColor: PsColors.ciOrange,
+                        side: BorderSide(
+                          color: PsColors.ciOrange.withValues(alpha: 0.45),
+                        ),
                       ),
                       child: const Text('Wishlist'),
                     ),

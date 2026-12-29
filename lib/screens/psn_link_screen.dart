@@ -62,11 +62,11 @@ class _PsnLinkScreenState extends State<PsnLinkScreen> {
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFF132445), PsColors.card],
+                    colors: [Color(0xFF2B1807), PsColors.card, Color(0xFF0A241A)],
                   ),
                   borderRadius: BorderRadius.circular(22),
                   border: Border.all(
-                    color: PsColors.psElectric.withValues(alpha: 0.35),
+                    color: PsColors.ciOrange.withValues(alpha: 0.4),
                   ),
                 ),
                 child: Column(
@@ -74,16 +74,12 @@ class _PsnLinkScreenState extends State<PsnLinkScreen> {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(9),
-                          decoration: BoxDecoration(
-                            color: PsColors.psBlue,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: const Icon(
-                            Icons.verified_user_rounded,
-                            color: Colors.white,
-                            size: 20,
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.asset(
+                            'assets/ps_ci_icon.png',
+                            width: 40,
+                            height: 40,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -106,7 +102,7 @@ class _PsnLinkScreenState extends State<PsnLinkScreen> {
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: s.isPsnLinked
-                                      ? PsColors.online
+                                      ? PsColors.ciGreenBright
                                       : PsColors.textMuted,
                                   fontWeight: FontWeight.w600,
                                 ),
