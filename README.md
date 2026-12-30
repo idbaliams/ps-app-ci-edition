@@ -1,28 +1,36 @@
-# PS App CI Edition (Android)
+# IvoryPlay CI (Android)
 
-Native **Flutter Android** PlayStation companion application styled after the official PlayStation App in **Côte d'Ivoire flag colors** (Orange `#FF8200` · White `#FFFFFF` · Green `#009E60`).
+Independent, **unofficial** Flutter Android companion app built for console gamers in **Côte d'Ivoire** — styled in Côte d'Ivoire flag colors (`#FF8200` Orange · `#FFFFFF` White · `#009E60` Green) with full **French (`Français`)** and **English** support.
 
-## Download APK (Android)
+> **Disclaimer:** IvoryPlay CI is an independent, unofficial community companion app. It is not affiliated with, endorsed by, or connected to Sony Interactive Entertainment or PlayStation.
 
-- **[Download PS-App-CI-Edition.apk (v1.2.0 · 19.1 MB · arm64-v8a)](https://github.com/idbaliams/ps-app-ci-edition/raw/main/releases/PS-App-CI-Edition.apk)**
+## Download Signed APKs (`v2.0.0` · `--split-per-abi`)
 
-## What's New in v1.2.0
+Choose the build that matches your device (all signed with a dedicated PKCS12 release keystore):
 
-- **PS5 Control Hub:** Dedicated console control screen accessible from the Play home screen and top-right controller button.
-  - **Live PS5 Wi-Fi Status & Wake:** Discover your PS5 over Wi-Fi (`UDP 9302`), view Awake/Rest Mode & running game, and wake your PS5 with automatic re-probe confirmation.
-  - **1-Tap Full PS5 Controller & Screen Stream Launcher:** Detects and launches **Chiaki-ng** (100% free & open-source, works in Côte d'Ivoire with no Play Store region lock), **PXPlay**, or **PS Remote Play** directly via native Android intents — or opens the official download link if not installed yet.
-  - **Automatic Chiaki-ng Base64 Account ID Converter:** Automatically computes your 8-byte little-endian Base64 PSN Account ID from your synced PSN profile with 1-tap copy for instant PS5 pairing in Chiaki-ng.
-  - **PS5 One-Time Setup Checklist & Remote Downloads:** Guided PS5 Rest Mode / Remote Play checklist + 1-tap access to Sony's official Web Library (`library.playstation.com`).
+- **Modern 64-bit Android Phones (`arm64-v8a`, 23.9 MB — Recommended):**
+  [Download IvoryPlay-CI-v2.0.0-arm64-v8a.apk](https://github.com/idbaliams/ps-app-ci-edition/raw/main/releases/IvoryPlay-CI-v2.0.0-arm64-v8a.apk)
+- **32-bit Android Phones (`armeabi-v7a`, 21.7 MB):**
+  [Download IvoryPlay-CI-v2.0.0-armeabi-v7a.apk](https://github.com/idbaliams/ps-app-ci-edition/raw/main/releases/IvoryPlay-CI-v2.0.0-armeabi-v7a.apk)
+- **Android Emulators & x86_64 Devices (`x86_64`, 25.2 MB):**
+  [Download IvoryPlay-CI-v2.0.0-x86_64.apk](https://github.com/idbaliams/ps-app-ci-edition/raw/main/releases/IvoryPlay-CI-v2.0.0-x86_64.apk)
 
-## Core Features
+## What Changed in v2.0.0 (Security, Compliance & Localization Audit)
 
-- **Official PlayStation App UI & Custom Côte d'Ivoire Launcher Icon** (`#FF8200` Orange · `#FFFFFF` White · `#009E60` Green) with DualSense tri-color lightbar and exact 5 tabs (**Play**, **Explore**, **PS Store**, **Library**, **Search**).
-- **Real PSN Account Sync (NPSSO)** — Sync live PSN Online ID, avatar, Trophy Level, played PS5/PS4 games, and online PSN Friends without entering your PSN password.
-- **PS Store · CI Edition (FCFA / EUR / USD)** — Compare PS5/PS4 games, PS Plus plans, and FR/US PSN Gift Cards in FCFA (XOF), EUR, and USD.
+1. **Multi-ABI Builds (`--split-per-abi`):** Separate release builds for `arm64-v8a`, `armeabi-v7a` (32-bit phones), and `x86_64` (emulators).
+2. **Original Brand & Icon (`IvoryPlay CI`):** Custom Côte d'Ivoire ivory-wing controller icon (no Sony logos/trademarks), clean `ci.ivoryplay.companion` application ID, and visible unofficial disclaimer.
+3. **Zero Unofficial Account Scraping / Zero NPSSO:** Removed all unofficial Sony OAuth credentials and NPSSO cookie prompts so user accounts are never placed at risk.
+4. **Encrypted Storage & Backup Hardening:** Uses `flutter_secure_storage` (Android Keystore) for optional advanced LAN Wake credentials and enforces `android:allowBackup="false"` and `android:fullBackupContent="false"`.
+5. **Real Release Signing:** Configured with `android/key.properties` (gitignored) and a dedicated PKCS12 release keystore instead of the debug key.
+6. **Live Remote JSON Catalog (`data/catalog.json`):** FCFA/EUR/USD reference prices and bilingual guides update over the network with a visible `lastUpdated` date and offline cache fallback.
+7. **Honest Content Only:** Removed all fictional events and fake starter lobbies; replaced with verified Côte d'Ivoire console guides + direct link to the official PlayStation Blog.
+8. **Bilingual French & English (Flutter ARB):** Full `app_fr.arb` and `app_en.arb` translations with a 1-tap `FR / EN` toggle.
+9. **Clear UX for Wake & Remote Play:** Advanced hex Wake settings tucked inside an expandable "Advanced Settings (Optional)" panel, and upfront transparency that full PS5 controller & screen streaming launches your installed **PS Remote Play**, **Chiaki-ng**, or **PXPlay** app in 1 tap.
 
 ## Build from Source
 
 ```bash
 flutter pub get
-flutter build apk --release --target-platform android-arm64
+flutter gen-l10n
+flutter build apk --release --split-per-abi
 ```

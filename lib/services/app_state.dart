@@ -1,102 +1,99 @@
 import 'dart:convert';
+import 'dart:ui';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/ci_seed_data.dart';
 import '../models/ps_models.dart';
+import 'catalog_service.dart';
 import 'console_discovery_service.dart';
-import 'psn_service.dart';
 
 class AppState extends ChangeNotifier {
-  static const _kPsnAccount = 'psn_account_v1';
-  static const _kPsnTitles = 'psn_titles_v1';
-  static const _kPsnFriends = 'psn_friends_v1';
-  static const _kLocalProfile = 'local_profile_v1';
-  static const _kLocalLibrary = 'local_library_v1';
-  static const _kConsoles = 'discovered_consoles_v1';
-  static const _kParties = 'ci_parties_v1';
-  static const _kPartyChats = 'ci_party_chats_v1';
+  static const _kLocalProfile = 'ivoryplay_profile_v2';
+  static const _kLocalLibrary = 'ivoryplay_library_v2';
+  static const _kConsoles = 'ivoryplay_consoles_v2';
+  static const _kSquads = 'ivoryplay_squads_v2';
+  static const _kLocale = 'ivoryplay_locale_v2';
+  static const _kSecureWakeCred = 'ivoryplay_secure_wake_cred_v2';
+
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage(
+    aOptions: AndroidOptions(),
+  );
 
   bool initialized = false;
-  bool syncingPsn = false;
   bool scanningConsoles = false;
-  String? lastPsnError;
+  bool refreshingCatalog = false;
   String? lastConsoleMessage;
 
-  PsnAccountData? psnAccount;
-  List<PsnTrophyTitle> psnTitles = [];
-  List<PsnFriend> psnFriends = [];
+  // Locale (defaults to French on fr devices, English otherwise, toggleable in-app)
+  Locale locale = const Locale('fr');
 
-  // Local profile fallback when PSN isn't linked yet
-  String localPsnId = 'AbidjanGamer_CI';
-  String localConsole = 'PS5';
-  String localStoreRegion = 'FR';
-  String localCity = 'Abidjan';
-  String localCurrentlyPlaying = 'EA SPORTS FC™ 26';
+  // Remote live catalog (FCFA/EUR/USD + verified guides)
+  List<StoreItem> catalogItems = kFallbackCatalog;
+  List<GuideArticle> guides = kFallbackGuides;
+  String catalogLastUpdated = kFallbackLastUpdated;
+  bool catalogIsLive = false;
 
-  List<LocalLibraryGame> localLibrary = [];
+  // Local gamer profile (no Sony credentials ever requested or stored!)
+  String gamerTag = 'IvoryPlayer_225';
+  String consoleModel = 'PS5';
+  String storeRegion = 'FR';
+  String city = 'Abidjan';
+  int trophyLevel = 1;
+  int platinumCount = 0;
+  int goldCount = 0;
+  int silverCount = 0;
+  int bronzeCount = 0;
+
+  // Encrypted advanced LAN Wake credential (stored ONLY in FlutterSecureStorage)
+  String _wakeCredential = '';
+  String get wakeCredential => _wakeCredential;
+  bool get hasWakeCredential => _wakeCredential.trim().isNotEmpty;
+
+  List<LocalLibraryGame> library = [];
   List<DiscoveredConsole> consoles = [];
-  List<CiParty> parties = [];
-  Map<String, List<PartyChatMessage>> partyChats = {};
-
+  List<SquadNote> squads = [];
   String currency = 'XOF'; // XOF | EUR | USD
-
-  String get activeOnlineId => psnAccount?.onlineId ?? localPsnId;
-  bool get isPsnLinked => psnAccount != null;
-
-  int get displayTrophyLevel => psnAccount?.trophyLevel ?? 112;
-  int get displayPlatinum =>
-      psnAccount?.platinum ??
-      localLibrary.where((g) => g.platinum).length + 2;
-  int get displayGold => psnAccount?.gold ?? 24;
-  int get displaySilver => psnAccount?.silver ?? 76;
-  int get displayBronze => psnAccount?.bronze ?? 218;
 
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
 
-    final rawAccount = prefs.getString(_kPsnAccount);
-    if (rawAccount != null && rawAccount.isNotEmpty) {
-      try {
-        psnAccount =
-            PsnAccountData.fromJson(jsonDecode(rawAccount) as Map<String, dynamic>);
-      } catch (_) {}
+    // Language preference (default to system locale if fr/en, else fr for Côte d'Ivoire)
+    final savedLang = prefs.getString(_kLocale);
+    if (savedLang == 'en' || savedLang == 'fr') {
+      locale = Locale(savedLang!);
+    } else {
+      final sysLang = PlatformDispatcher.instance.locale.languageCode;
+      locale = sysLang == 'en' ? const Locale('en') : const Locale('fr');
     }
 
-    final rawTitles = prefs.getString(_kPsnTitles);
-    if (rawTitles != null && rawTitles.isNotEmpty) {
-      try {
-        psnTitles = (jsonDecode(rawTitles) as List)
-            .map((e) => PsnTrophyTitle.fromJson(e as Map<String, dynamic>))
-            .toList();
-      } catch (_) {}
-    }
+    // Load cached/fallback catalog immediately, then refresh live in background
+    final cachedCatalog = await CatalogService.loadCachedOrFallback();
+    catalogItems = cachedCatalog.items;
+    guides = cachedCatalog.guides;
+    catalogLastUpdated = cachedCatalog.lastUpdated;
+    catalogIsLive = cachedCatalog.loadedFromNetwork;
 
-    final rawFriends = prefs.getString(_kPsnFriends);
-    if (rawFriends != null && rawFriends.isNotEmpty) {
+    final rawProfile = prefs.getString(_kLocalProfile);
+    if (rawProfile != null && rawProfile.isNotEmpty) {
       try {
-        psnFriends = (jsonDecode(rawFriends) as List)
-            .map((e) => PsnFriend.fromJson(e as Map<String, dynamic>))
-            .toList();
-      } catch (_) {}
-    }
-
-    final rawLocalProf = prefs.getString(_kLocalProfile);
-    if (rawLocalProf != null && rawLocalProf.isNotEmpty) {
-      try {
-        final j = jsonDecode(rawLocalProf) as Map<String, dynamic>;
-        localPsnId = j['psnId'] as String? ?? localPsnId;
-        localConsole = j['console'] as String? ?? localConsole;
-        localStoreRegion = j['storeRegion'] as String? ?? localStoreRegion;
-        localCity = j['city'] as String? ?? localCity;
-        localCurrentlyPlaying =
-            j['currentlyPlaying'] as String? ?? localCurrentlyPlaying;
+        final j = jsonDecode(rawProfile) as Map<String, dynamic>;
+        gamerTag = j['gamerTag'] as String? ?? gamerTag;
+        consoleModel = j['consoleModel'] as String? ?? consoleModel;
+        storeRegion = j['storeRegion'] as String? ?? storeRegion;
+        city = j['city'] as String? ?? city;
+        trophyLevel = (j['trophyLevel'] as num?)?.toInt() ?? trophyLevel;
+        platinumCount = (j['platinumCount'] as num?)?.toInt() ?? platinumCount;
+        goldCount = (j['goldCount'] as num?)?.toInt() ?? goldCount;
+        silverCount = (j['silverCount'] as num?)?.toInt() ?? silverCount;
+        bronzeCount = (j['bronzeCount'] as num?)?.toInt() ?? bronzeCount;
       } catch (_) {}
     }
 
     final rawLib = prefs.getString(_kLocalLibrary);
     if (rawLib != null && rawLib.isNotEmpty) {
       try {
-        localLibrary = (jsonDecode(rawLib) as List)
+        library = (jsonDecode(rawLib) as List)
             .map((e) => LocalLibraryGame.fromJson(e as Map<String, dynamic>))
             .toList();
       } catch (_) {}
@@ -111,34 +108,33 @@ class AppState extends ChangeNotifier {
       } catch (_) {}
     }
 
-    final rawParties = prefs.getString(_kParties);
-    if (rawParties != null && rawParties.isNotEmpty) {
+    final rawSquads = prefs.getString(_kSquads);
+    if (rawSquads != null && rawSquads.isNotEmpty) {
       try {
-        parties = (jsonDecode(rawParties) as List)
-            .map((e) => CiParty.fromJson(e as Map<String, dynamic>))
+        squads = (jsonDecode(rawSquads) as List)
+            .map((e) => SquadNote.fromJson(e as Map<String, dynamic>))
             .toList();
       } catch (_) {}
     }
-    if (parties.isEmpty) {
-      parties = List<CiParty>.from(kStarterParties);
-    }
 
-    final rawChats = prefs.getString(_kPartyChats);
-    if (rawChats != null && rawChats.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(rawChats) as Map<String, dynamic>;
-        partyChats = decoded.map(
-          (k, v) => MapEntry(
-            k,
-            (v as List)
-                .map((m) => PartyChatMessage.fromJson(m as Map<String, dynamic>))
-                .toList(),
-          ),
-        );
-      } catch (_) {}
+    try {
+      _wakeCredential =
+          (await _secureStorage.read(key: _kSecureWakeCred)) ?? '';
+    } catch (_) {
+      _wakeCredential = '';
     }
 
     initialized = true;
+    notifyListeners();
+
+    // Non-blocking remote catalog refresh
+    refreshCatalog();
+  }
+
+  Future<void> setLocale(String langCode) async {
+    locale = Locale(langCode);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kLocale, langCode);
     notifyListeners();
   }
 
@@ -148,96 +144,93 @@ class AppState extends ChangeNotifier {
   }
 
   String formatStorePrice(StoreItem item) {
-    if (item.priceXof <= 0) return 'Free';
+    if (item.priceXof <= 0) {
+      return locale.languageCode == 'fr' ? 'Gratuit' : 'Free';
+    }
     if (currency == 'EUR') return '€${item.finalEur.toStringAsFixed(2)}';
     if (currency == 'USD') return '\$${item.finalUsd.toStringAsFixed(2)}';
     return formatFcfa(item.finalXof);
   }
 
-  /* ─────────────────── Real PSN NPSSO Linking & Sync ─────────────────── */
-
-  Future<bool> linkPsnWithNpsso(String rawInput) async {
-    syncingPsn = true;
-    lastPsnError = null;
+  Future<bool> refreshCatalog() async {
+    refreshingCatalog = true;
     notifyListeners();
     try {
-      final bundle = await PsnService.syncWithNpsso(rawInput);
-      psnAccount = bundle.account;
-      psnTitles = bundle.titles;
-      psnFriends = bundle.friends;
-      localPsnId = bundle.account.onlineId;
-      await _persistPsn();
-      return true;
-    } on PsnException catch (e) {
-      lastPsnError = e.message;
-      return false;
-    } catch (e) {
-      lastPsnError = 'Unexpected error while linking PSN: $e';
+      final live = await CatalogService.fetchLive();
+      if (live != null) {
+        catalogItems = live.items;
+        guides = live.guides;
+        catalogLastUpdated = live.lastUpdated;
+        catalogIsLive = true;
+        return true;
+      }
       return false;
     } finally {
-      syncingPsn = false;
+      refreshingCatalog = false;
       notifyListeners();
     }
   }
 
-  Future<bool> refreshPsnSync() async {
-    if (psnAccount == null) return false;
-    syncingPsn = true;
-    lastPsnError = null;
-    notifyListeners();
+  Future<void> saveWakeCredential(String value) async {
+    _wakeCredential = value.trim();
     try {
-      final bundle = await PsnService.resyncExisting(psnAccount!);
-      psnAccount = bundle.account;
-      psnTitles = bundle.titles;
-      psnFriends = bundle.friends;
-      await _persistPsn();
-      return true;
-    } on PsnException catch (e) {
-      lastPsnError = e.message;
-      return false;
-    } catch (e) {
-      lastPsnError = 'Could not refresh PSN data: $e';
-      return false;
-    } finally {
-      syncingPsn = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> unlinkPsn() async {
-    psnAccount = null;
-    psnTitles = [];
-    psnFriends = [];
-    lastPsnError = null;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_kPsnAccount);
-    await prefs.remove(_kPsnTitles);
-    await prefs.remove(_kPsnFriends);
+      if (_wakeCredential.isEmpty) {
+        await _secureStorage.delete(key: _kSecureWakeCred);
+      } else {
+        await _secureStorage.write(
+          key: _kSecureWakeCred,
+          value: _wakeCredential,
+        );
+      }
+    } catch (_) {}
     notifyListeners();
   }
 
-  Future<void> _persistPsn() async {
+  Future<void> updateProfile({
+    required String gamerTag,
+    required String consoleModel,
+    required String storeRegion,
+    required String city,
+    required int trophyLevel,
+    required int platinumCount,
+    required int goldCount,
+    required int silverCount,
+    required int bronzeCount,
+  }) async {
+    this.gamerTag = gamerTag.trim().isNotEmpty ? gamerTag.trim() : this.gamerTag;
+    this.consoleModel = consoleModel;
+    this.storeRegion = storeRegion;
+    this.city = city;
+    this.trophyLevel = trophyLevel.clamp(1, 999);
+    this.platinumCount = platinumCount.clamp(0, 99999);
+    this.goldCount = goldCount.clamp(0, 99999);
+    this.silverCount = silverCount.clamp(0, 99999);
+    this.bronzeCount = bronzeCount.clamp(0, 99999);
+
     final prefs = await SharedPreferences.getInstance();
-    if (psnAccount != null) {
-      await prefs.setString(_kPsnAccount, jsonEncode(psnAccount!.toJson()));
-    }
     await prefs.setString(
-      _kPsnTitles,
-      jsonEncode(psnTitles.map((t) => t.toJson()).toList()),
+      _kLocalProfile,
+      jsonEncode({
+        'gamerTag': this.gamerTag,
+        'consoleModel': this.consoleModel,
+        'storeRegion': this.storeRegion,
+        'city': this.city,
+        'trophyLevel': this.trophyLevel,
+        'platinumCount': this.platinumCount,
+        'goldCount': this.goldCount,
+        'silverCount': this.silverCount,
+        'bronzeCount': this.bronzeCount,
+      }),
     );
-    await prefs.setString(
-      _kPsnFriends,
-      jsonEncode(psnFriends.map((f) => f.toJson()).toList()),
-    );
+    notifyListeners();
   }
 
-  /* ─────────────────── Real LAN PS4/PS5 Console Engine ─────────────────── */
+  /* ─────────────────── LAN Console Discovery & Wake ─────────────────── */
 
   Future<int> scanForConsoles({String? directIp}) async {
     scanningConsoles = true;
     lastConsoleMessage = null;
     notifyListeners();
-
     try {
       final found = await ConsoleDiscoveryService.discoverConsoles(
         directIp: directIp,
@@ -251,12 +244,13 @@ class AppState extends ChangeNotifier {
         }
         consoles = byKey.values.toList();
         await _persistConsoles();
-        lastConsoleMessage =
-            'Found ${found.length} PlayStation console${found.length > 1 ? 's' : ''} on your Wi-Fi!';
+        lastConsoleMessage = locale.languageCode == 'fr'
+            ? '${found.length} console(s) détectée(s) sur votre Wi-Fi !'
+            : 'Found ${found.length} console(s) on your Wi-Fi!';
       } else {
-        lastConsoleMessage = directIp != null && directIp.trim().isNotEmpty
-            ? 'No PS4/PS5 replied at $directIp. Check that both devices share the same Wi-Fi and Rest Mode network access is on.'
-            : 'No PS4/PS5 detected on this Wi-Fi yet. Ensure your console is powered on or in Rest Mode on the same Wi-Fi, or enter its IP manually.';
+        lastConsoleMessage = locale.languageCode == 'fr'
+            ? 'Aucune console détectée. Vérifiez que téléphone et PS5/PS4 partagent le même Wi-Fi.'
+            : 'No console detected. Make sure phone and PS5/PS4 share the same Wi-Fi.';
       }
       return found.length;
     } finally {
@@ -265,13 +259,10 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<String> wakeConsole(
-    DiscoveredConsole console, {
-    String userCredential = '',
-  }) async {
+  Future<String> wakeConsole(DiscoveredConsole console) async {
     final msg = await ConsoleDiscoveryService.wakeConsole(
       console,
-      userCredential: userCredential,
+      userCredential: _wakeCredential,
     );
     lastConsoleMessage = msg;
     notifyListeners();
@@ -292,7 +283,7 @@ class AppState extends ChangeNotifier {
       hostName: name.trim().isNotEmpty ? name.trim() : '$type (${ip.trim()})',
       hostType: type,
       statusCode: 620,
-      statusText: 'Saved manually (tap Wake or Scan)',
+      statusText: 'Saved (tap Wake or Scan)',
       runningAppName: '',
       runningAppTitleId: '',
       systemVersion: '',
@@ -319,43 +310,17 @@ class AppState extends ChangeNotifier {
     );
   }
 
-  /* ─────────────────── Local Profile, Library & CI Parties ─────────────────── */
-
-  Future<void> updateLocalProfile({
-    required String psnId,
-    required String console,
-    required String storeRegion,
-    required String city,
-    required String currentlyPlaying,
-  }) async {
-    localPsnId = psnId.trim().isNotEmpty ? psnId.trim() : localPsnId;
-    localConsole = console;
-    localStoreRegion = storeRegion;
-    localCity = city;
-    localCurrentlyPlaying = currentlyPlaying.trim();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _kLocalProfile,
-      jsonEncode({
-        'psnId': localPsnId,
-        'console': localConsole,
-        'storeRegion': localStoreRegion,
-        'city': localCity,
-        'currentlyPlaying': localCurrentlyPlaying,
-      }),
-    );
-    notifyListeners();
-  }
+  /* ─────────────────── Library & Local Squad Notes ─────────────────── */
 
   Future<void> upsertLibraryFromStore(StoreItem item, String status) async {
-    final idx = localLibrary.indexWhere((g) => g.id == item.id);
-    final existing = idx >= 0 ? localLibrary[idx] : null;
+    final idx = library.indexWhere((g) => g.id == item.id);
+    final existing = idx >= 0 ? library[idx] : null;
     final updated = LocalLibraryGame(
       id: item.id,
       title: item.title,
       platform: item.platforms.contains('PS5') ? 'PS5' : 'PS4',
       status: status,
-      hoursPlayed: existing?.hoursPlayed ?? (status == 'playing' ? 4 : 0),
+      hoursPlayed: existing?.hoursPlayed ?? (status == 'playing' ? 1 : 0),
       trophiesEarned: existing?.trophiesEarned ?? 0,
       trophiesTotal: existing?.trophiesTotal ?? item.trophyCount,
       platinum: existing?.platinum ?? false,
@@ -365,30 +330,27 @@ class AppState extends ChangeNotifier {
       updatedAt: DateTime.now().toIso8601String(),
     );
     if (idx >= 0) {
-      localLibrary[idx] = updated;
+      library[idx] = updated;
     } else {
-      localLibrary.insert(0, updated);
-    }
-    if (status == 'playing') {
-      localCurrentlyPlaying = item.title;
+      library.insert(0, updated);
     }
     await _persistLibrary();
     notifyListeners();
   }
 
   Future<void> saveLibraryEntry(LocalLibraryGame updated) async {
-    final idx = localLibrary.indexWhere((g) => g.id == updated.id);
+    final idx = library.indexWhere((g) => g.id == updated.id);
     if (idx >= 0) {
-      localLibrary[idx] = updated;
+      library[idx] = updated;
     } else {
-      localLibrary.insert(0, updated);
+      library.insert(0, updated);
     }
     await _persistLibrary();
     notifyListeners();
   }
 
   Future<void> deleteLibraryEntry(String id) async {
-    localLibrary.removeWhere((g) => g.id == id);
+    library.removeWhere((g) => g.id == id);
     await _persistLibrary();
     notifyListeners();
   }
@@ -397,83 +359,44 @@ class AppState extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       _kLocalLibrary,
-      jsonEncode(localLibrary.map((g) => g.toJson()).toList()),
+      jsonEncode(library.map((g) => g.toJson()).toList()),
     );
   }
 
-  Future<void> createParty({
+  Future<void> addSquadNote({
     required String title,
     required String gameTitle,
     required String platform,
     required String city,
-    required int maxPlayers,
-    required bool micRequired,
+    required String schedule,
   }) async {
-    final party = CiParty(
-      id: 'party-${DateTime.now().millisecondsSinceEpoch}',
-      title: title.trim(),
-      gameTitle: gameTitle.trim(),
-      hostPsnId: activeOnlineId,
-      platform: platform,
-      city: city,
-      maxPlayers: maxPlayers,
-      micRequired: micRequired,
-      members: [activeOnlineId],
-      createdAt: DateTime.now().toIso8601String(),
+    squads.insert(
+      0,
+      SquadNote(
+        id: 'sq-${DateTime.now().millisecondsSinceEpoch}',
+        title: title.trim(),
+        gameTitle: gameTitle.trim(),
+        platform: platform,
+        city: city,
+        schedule: schedule.trim(),
+        createdAt: DateTime.now().toIso8601String(),
+      ),
     );
-    parties.insert(0, party);
-    await _persistParties();
+    await _persistSquads();
     notifyListeners();
   }
 
-  Future<void> toggleJoinParty(String partyId) async {
-    final idx = parties.indexWhere((p) => p.id == partyId);
-    if (idx < 0) return;
-    final p = parties[idx];
-    final members = List<String>.from(p.members);
-    if (members.contains(activeOnlineId)) {
-      members.remove(activeOnlineId);
-    } else if (members.length < p.maxPlayers) {
-      members.add(activeOnlineId);
-    }
-    parties[idx] = p.copyWith(members: members);
-    await _persistParties();
+  Future<void> deleteSquadNote(String id) async {
+    squads.removeWhere((s) => s.id == id);
+    await _persistSquads();
     notifyListeners();
   }
 
-  Future<void> sendPartyMessage(String partyId, String text) async {
-    final clean = text.trim();
-    if (clean.isEmpty) return;
-    final now = DateTime.now();
-    final timeLabel =
-        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
-    final msg = PartyChatMessage(
-      id: 'msg-${now.millisecondsSinceEpoch}',
-      sender: activeOnlineId,
-      text: clean,
-      timeLabel: timeLabel,
-      isMine: true,
-    );
-    final list = List<PartyChatMessage>.from(partyChats[partyId] ?? const []);
-    list.add(msg);
-    partyChats[partyId] = list;
-    await _persistPartyChats();
-    notifyListeners();
-  }
-
-  Future<void> _persistParties() async {
+  Future<void> _persistSquads() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-      _kParties,
-      jsonEncode(parties.map((p) => p.toJson()).toList()),
+      _kSquads,
+      jsonEncode(squads.map((s) => s.toJson()).toList()),
     );
-  }
-
-  Future<void> _persistPartyChats() async {
-    final prefs = await SharedPreferences.getInstance();
-    final encoded = partyChats.map(
-      (k, v) => MapEntry(k, v.map((m) => m.toJson()).toList()),
-    );
-    await prefs.setString(_kPartyChats, jsonEncode(encoded));
   }
 }

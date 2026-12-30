@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../l10n/app_localizations.dart';
 import '../models/ps_models.dart';
 import '../services/app_state.dart';
 import '../theme/ps_theme.dart';
-import 'psn_link_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
   final AppState state;
@@ -20,68 +20,41 @@ class LibraryScreen extends StatefulWidget {
 }
 
 class _LibraryScreenState extends State<LibraryScreen> {
-  String _filter = 'psn'; // psn | all | playing | owned | completed | wishlist
+  String _filter = 'all';
 
-  Future<void> _openRemoteDownload(BuildContext context, [String? title]) async {
-    final uri = Uri.parse('https://library.playstation.com');
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            title != null
-                ? 'Open library.playstation.com to download $title to your console'
-                : 'Open https://library.playstation.com in your browser',
-          ),
-        ),
-      );
-    }
+  Future<void> _openRemoteDownload() async {
+    await launchUrl(
+      Uri.parse('https://library.playstation.com'),
+      mode: LaunchMode.externalApplication,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final s = widget.state;
-    final showPsn = _filter == 'psn' && s.psnTitles.isNotEmpty;
+    final l10n = AppLocalizations.of(context)!;
 
-    final filteredLocal = _filter == 'all' || _filter == 'psn'
-        ? s.localLibrary
-        : s.localLibrary.where((g) => g.status == _filter).toList();
+    final filtered = _filter == 'all'
+        ? s.library
+        : s.library.where((g) => g.status == _filter).toList();
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Game Library',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-            if (s.isPsnLinked)
-              IconButton.filledTonal(
-                tooltip: 'Sync PSN Library',
-                onPressed: s.syncingPsn ? null : () => s.refreshPsnSync(),
-                icon: s.syncingPsn
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.sync_rounded),
-              ),
-          ],
+        Text(
+          l10n.libraryTitle,
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
+          ),
         ),
         const SizedBox(height: 10),
 
         // Official Remote Download Banner
         InkWell(
           borderRadius: BorderRadius.circular(18),
-          onTap: () => _openRemoteDownload(context),
+          onTap: _openRemoteDownload,
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -96,29 +69,29 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 color: PsColors.ciGreen.withValues(alpha: 0.45),
               ),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.download_for_offline_rounded,
                   color: PsColors.ciGreenBright,
                   size: 26,
                 ),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Download to Console (PS Web Library)',
-                        style: TextStyle(
+                        l10n.downloadToConsole,
+                        style: const TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
                         ),
                       ),
                       Text(
-                        'Send owned PS5/PS4 games straight to your console in Rest Mode',
-                        style: TextStyle(
+                        l10n.officialWebLibrary,
+                        style: const TextStyle(
                           fontSize: 11,
                           color: PsColors.textMuted,
                         ),
@@ -126,7 +99,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ],
                   ),
                 ),
-                Icon(Icons.open_in_new_rounded,
+                const Icon(Icons.open_in_new_rounded,
                     size: 18, color: PsColors.ciGreenBright),
               ],
             ),
@@ -135,148 +108,26 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
         const SizedBox(height: 12),
 
-        // Official PS App style Played / Purchased Pill Strip
         SizedBox(
           height: 36,
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
-              _chip('psn', 'Played (${s.psnTitles.length})'),
+              _chip('all', '${l10n.catAll} (${s.library.length})'),
               const SizedBox(width: 8),
-              _chip('all', 'Purchased / All (${s.localLibrary.length})'),
+              _chip('playing', l10n.statusPlaying),
               const SizedBox(width: 8),
-              _chip('playing', 'Playing'),
+              _chip('owned', l10n.statusOwned),
               const SizedBox(width: 8),
-              _chip('wishlist', 'Wishlist'),
+              _chip('completed', l10n.statusCompleted),
+              const SizedBox(width: 8),
+              _chip('wishlist', l10n.statusWishlist),
             ],
           ),
         ),
         const SizedBox(height: 14),
 
-        if (_filter == 'psn' && s.psnTitles.isEmpty)
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: PsColors.card,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: PsColors.border),
-            ),
-            child: Column(
-              children: [
-                const Icon(
-                  Icons.emoji_events_rounded,
-                  size: 40,
-                  color: PsColors.ciOrange,
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Sync Your Played PSN Games',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Link your PlayStation account via NPSSO to pull all your PS5 & PS4 games and live trophy progress.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12.5, color: PsColors.textMuted),
-                ),
-                const SizedBox(height: 14),
-                FilledButton.icon(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => PsnLinkScreen(state: s)),
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: Colors.black,
-                  ),
-                  icon: const Icon(Icons.link_rounded, size: 18),
-                  label: const Text(
-                    'Link PSN via NPSSO',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ],
-            ),
-          )
-        else if (showPsn)
-          ...s.psnTitles.map(
-            (t) => Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: PsColors.card,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: PsColors.border),
-              ),
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: t.iconUrl.isNotEmpty
-                        ? Image.network(
-                            t.iconUrl,
-                            width: 56,
-                            height: 56,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => _fallback(),
-                          )
-                        : _fallback(),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          t.titleName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 14,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          '${t.platform} · ${t.progress}% · P:${t.earnedPlatinum} G:${t.earnedGold} S:${t.earnedSilver} B:${t.earnedBronze}',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: PsColors.textMuted,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(99),
-                          child: LinearProgressIndicator(
-                            value: t.progress / 100.0,
-                            minHeight: 5,
-                            backgroundColor: Colors.white12,
-                            valueColor: const AlwaysStoppedAnimation(
-                              PsColors.ciOrange,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    tooltip: 'Download to Console',
-                    onPressed: () => _openRemoteDownload(context, t.titleName),
-                    style: IconButton.styleFrom(
-                      backgroundColor: PsColors.ciGreen.withValues(alpha: 0.18),
-                      foregroundColor: PsColors.ciGreenBright,
-                    ),
-                    icon: const Icon(Icons.download_rounded, size: 20),
-                  ),
-                ],
-              ),
-            ),
-          )
-        else if (filteredLocal.isEmpty)
+        if (filtered.isEmpty)
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
@@ -286,9 +137,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
             child: Column(
               children: [
-                const Text(
-                  'No games saved here yet.',
-                  style: TextStyle(fontSize: 13.5, color: PsColors.textMuted),
+                Text(
+                  l10n.libraryEmpty,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: PsColors.textMuted,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
@@ -297,18 +152,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     backgroundColor: Colors.white,
                     foregroundColor: Colors.black,
                   ),
-                  child: const Text(
-                    'Browse PS Store CI',
-                    style: TextStyle(fontWeight: FontWeight.w800),
+                  child: Text(
+                    l10n.browsePrices,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ),
               ],
             ),
           )
         else
-          ...filteredLocal.map(
+          ...filtered.map(
             (g) => GestureDetector(
-              onTap: () => _openEditModal(context, g),
+              onTap: () => _openEditModal(context, g, l10n),
               child: Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(13),
@@ -353,7 +208,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             ),
                           ),
                           Text(
-                            '${g.status.toUpperCase()} · ${g.hoursPlayed}h · ${g.trophiesEarned}/${g.trophiesTotal} Trophies',
+                            '${g.hoursPlayed}h · ${g.trophiesEarned}/${g.trophiesTotal} (${g.progressPercent}%)',
                             style: const TextStyle(
                               fontSize: 11.5,
                               color: PsColors.textMuted,
@@ -363,8 +218,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Download to Console',
-                      onPressed: () => _openRemoteDownload(context, g.title),
+                      tooltip: l10n.downloadToConsole,
+                      onPressed: _openRemoteDownload,
                       style: IconButton.styleFrom(
                         backgroundColor: PsColors.ciGreen.withValues(alpha: 0.18),
                         foregroundColor: PsColors.ciGreenBright,
@@ -379,13 +234,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
       ],
     );
   }
-
-  Widget _fallback() => Container(
-        width: 56,
-        height: 56,
-        color: PsColors.surface,
-        child: const Icon(Icons.sports_esports_rounded, color: PsColors.ciOrange),
-      );
 
   Widget _chip(String id, String label) {
     final selected = _filter == id;
@@ -404,7 +252,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
-  void _openEditModal(BuildContext context, LocalLibraryGame g) {
+  void _openEditModal(
+    BuildContext context,
+    LocalLibraryGame g,
+    AppLocalizations l10n,
+  ) {
     String status = g.status;
     final hoursCtrl = TextEditingController(text: '${g.hoursPlayed}');
     final earnedCtrl = TextEditingController(text: '${g.trophiesEarned}');
@@ -441,11 +293,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 initialValue: status,
                 dropdownColor: PsColors.surface,
                 decoration: const InputDecoration(labelText: 'Status'),
-                items: const [
-                  DropdownMenuItem(value: 'playing', child: Text('Playing')),
-                  DropdownMenuItem(value: 'owned', child: Text('Owned')),
-                  DropdownMenuItem(value: 'completed', child: Text('Completed')),
-                  DropdownMenuItem(value: 'wishlist', child: Text('Wishlist')),
+                items: [
+                  DropdownMenuItem(value: 'playing', child: Text(l10n.statusPlaying)),
+                  DropdownMenuItem(value: 'owned', child: Text(l10n.statusOwned)),
+                  DropdownMenuItem(
+                    value: 'completed',
+                    child: Text(l10n.statusCompleted),
+                  ),
+                  DropdownMenuItem(value: 'wishlist', child: Text(l10n.statusWishlist)),
                 ],
                 onChanged: (v) {
                   if (v != null) setModalState(() => status = v);
@@ -476,7 +331,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text(
-                  'Platinum Unlocked',
+                  'Platinum',
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
                 value: plat,
@@ -493,11 +348,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     },
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.redAccent,
-                      side: BorderSide(
-                        color: Colors.redAccent.withValues(alpha: 0.4),
-                      ),
                     ),
-                    child: const Text('Remove'),
+                    child: const Icon(Icons.delete_outline_rounded),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -531,9 +383,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         backgroundColor: PsColors.ciOrange,
                         foregroundColor: Colors.black,
                       ),
-                      child: const Text(
-                        'Save Progress',
-                        style: TextStyle(fontWeight: FontWeight.w900),
+                      child: Text(
+                        l10n.save,
+                        style: const TextStyle(fontWeight: FontWeight.w900),
                       ),
                     ),
                   ),

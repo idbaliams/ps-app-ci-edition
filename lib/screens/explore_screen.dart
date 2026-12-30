@@ -1,76 +1,110 @@
 import 'package:flutter/material.dart';
-import '../data/ci_seed_data.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../l10n/app_localizations.dart';
 import '../models/ps_models.dart';
+import '../services/app_state.dart';
 import '../theme/ps_theme.dart';
 
-class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key});
+class ExploreScreen extends StatelessWidget {
+  final AppState state;
+  const ExploreScreen({super.key, required this.state});
 
-  @override
-  State<ExploreScreen> createState() => _ExploreScreenState();
-}
-
-class _ExploreScreenState extends State<ExploreScreen> {
-  String _selectedTag = 'All';
+  Future<void> _openOfficialBlog() async {
+    final url = state.locale.languageCode == 'fr'
+        ? 'https://blog.fr.playstation.com/'
+        : 'https://blog.playstation.com/';
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final tags = ['All', ...{for (final n in kExploreNews) n.tag}];
-    final posts = _selectedTag == 'All'
-        ? kExploreNews
-        : kExploreNews.where((n) => n.tag == _selectedTag).toList();
+    final l10n = AppLocalizations.of(context)!;
+    final lang = state.locale.languageCode;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
-        const Text(
-          'Explore PlayStation CI',
-          style: TextStyle(
+        Text(
+          l10n.guidesTitle,
+          style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w900,
             color: Colors.white,
           ),
         ),
         const SizedBox(height: 4),
-        const Text(
-          'Abidjan tournaments, FR/US Store guides, LAN wake tips & PS Plus.',
-          style: TextStyle(fontSize: 12.5, color: PsColors.textMuted),
+        Text(
+          l10n.guidesSubtitle,
+          style: const TextStyle(fontSize: 12.5, color: PsColors.textMuted),
         ),
         const SizedBox(height: 14),
-        SizedBox(
-          height: 36,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: tags.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 8),
-            itemBuilder: (_, idx) {
-              final tag = tags[idx];
-              final selected = tag == _selectedTag;
-              return ChoiceChip(
-                label: Text(tag),
-                selected: selected,
-                onSelected: (_) => setState(() => _selectedTag = tag),
-                selectedColor: PsColors.psBlue,
-                backgroundColor: PsColors.card,
-                labelStyle: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: selected ? Colors.white : PsColors.textMuted,
+
+        // Direct link to real official PlayStation Blog (no fake news!)
+        InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: _openOfficialBlog,
+          child: Container(
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  PsColors.ciOrange.withValues(alpha: 0.22),
+                  PsColors.card,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: PsColors.ciOrange.withValues(alpha: 0.45),
+              ),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.public_rounded,
+                  color: PsColors.ciOrange,
+                  size: 26,
                 ),
-                side: const BorderSide(color: PsColors.border),
-              );
-            },
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.officialPsBlog,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Text(
+                        l10n.officialPsBlogSub,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          color: PsColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.open_in_new_rounded,
+                    size: 18, color: PsColors.ciOrange),
+              ],
+            ),
           ),
         ),
+
         const SizedBox(height: 16),
-        ...posts.map(
-          (article) => GestureDetector(
-            onTap: () => _openArticle(context, article),
+
+        // Verified Evergreen Guides loaded from live catalog.json
+        ...state.guides.map(
+          (g) => GestureDetector(
+            onTap: () => _openGuide(context, g, lang, l10n),
             child: Container(
               margin: const EdgeInsets.only(bottom: 14),
               decoration: BoxDecoration(
                 color: PsColors.card,
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: PsColors.border),
               ),
               clipBehavior: Clip.antiAlias,
@@ -79,15 +113,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 children: [
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(15),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [
-                          Color(article.accentFrom),
-                          Color(article.accentTo),
-                        ],
+                        colors: [Color(g.accentFrom), Color(g.accentTo)],
                       ),
                     ),
                     child: Column(
@@ -105,7 +136,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 borderRadius: BorderRadius.circular(99),
                               ),
                               child: Text(
-                                article.tag,
+                                g.tag,
                                 style: const TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w800,
@@ -115,7 +146,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             ),
                             const Spacer(),
                             Text(
-                              '${article.publishedAt} · ${article.readMinutes}m read',
+                              '${g.publishedAt} · ${g.readMinutes}m',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: Colors.white.withValues(alpha: 0.85),
@@ -124,11 +155,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 10),
                         Text(
-                          article.title,
+                          g.titleFor(lang),
                           style: const TextStyle(
-                            fontSize: 17,
+                            fontSize: 16.5,
                             fontWeight: FontWeight.w900,
                             color: Colors.white,
                             height: 1.25,
@@ -143,7 +174,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          article.summary,
+                          g.summaryFor(lang),
                           style: const TextStyle(
                             fontSize: 13,
                             color: Color(0xFFCBD5E1),
@@ -151,12 +182,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        const Text(
-                          'Read Story →',
-                          style: TextStyle(
+                        Text(
+                          '${l10n.readGuide} →',
+                          style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
-                            color: PsColors.psElectric,
+                            color: PsColors.ciOrange,
                           ),
                         ),
                       ],
@@ -171,7 +202,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
-  void _openArticle(BuildContext context, NewsArticle article) {
+  void _openGuide(
+    BuildContext context,
+    GuideArticle g,
+    String lang,
+    AppLocalizations l10n,
+  ) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -181,8 +217,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
       ),
       builder: (_) => DraggableScrollableSheet(
         expand: false,
-        initialChildSize: 0.72,
-        maxChildSize: 0.92,
+        initialChildSize: 0.7,
+        maxChildSize: 0.9,
         builder: (_, controller) => ListView(
           controller: controller,
           padding: const EdgeInsets.all(20),
@@ -192,14 +228,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
                 gradient: LinearGradient(
-                  colors: [Color(article.accentFrom), Color(article.accentTo)],
+                  colors: [Color(g.accentFrom), Color(g.accentTo)],
                 ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    article.tag.toUpperCase(),
+                    g.tag.toUpperCase(),
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -208,34 +244,29 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    article.title,
+                    g.titleFor(lang),
                     style: const TextStyle(
-                      fontSize: 20,
+                      fontSize: 19,
                       fontWeight: FontWeight.w900,
                       color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${article.publishedAt} · ${article.readMinutes} min read',
-                    style: const TextStyle(fontSize: 11.5, color: Colors.white70),
-                  ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Text(
-              article.summary,
+              g.summaryFor(lang),
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: PsColors.psElectric,
+                color: PsColors.ciOrangeSoft,
                 height: 1.45,
               ),
             ),
             const SizedBox(height: 12),
             Text(
-              article.body,
+              g.bodyFor(lang),
               style: const TextStyle(
                 fontSize: 14,
                 color: Color(0xFFCBD5E1),
@@ -246,11 +277,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
             FilledButton(
               onPressed: () => Navigator.pop(context),
               style: FilledButton.styleFrom(
-                backgroundColor: PsColors.psBlue,
-                foregroundColor: Colors.white,
+                backgroundColor: PsColors.ciOrange,
+                foregroundColor: Colors.black,
                 padding: const EdgeInsets.symmetric(vertical: 13),
               ),
-              child: const Text('Done Reading'),
+              child: Text(
+                l10n.done,
+                style: const TextStyle(fontWeight: FontWeight.w900),
+              ),
             ),
           ],
         ),

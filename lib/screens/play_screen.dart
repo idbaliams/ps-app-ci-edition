@@ -1,42 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../data/ci_seed_data.dart';
+import '../l10n/app_localizations.dart';
 import '../models/ps_models.dart';
 import '../services/app_state.dart';
 import '../theme/ps_theme.dart';
 import '../widgets/ps_widgets.dart';
 import 'console_control_screen.dart';
-import 'psn_link_screen.dart';
-import 'social_screen.dart';
 
 class PlayScreen extends StatelessWidget {
   final AppState state;
   final void Function(int tabIndex) onSwitchTab;
   final void Function(StoreItem item) onOpenStoreItem;
+  final VoidCallback onEditProfile;
 
   const PlayScreen({
     super.key,
     required this.state,
     required this.onSwitchTab,
     required this.onOpenStoreItem,
+    required this.onEditProfile,
   });
 
   Future<void> _openWebLibrary(BuildContext context) async {
-    final uri = Uri.parse('https://library.playstation.com');
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Open https://library.playstation.com in your browser'),
-        ),
-      );
-    }
+    await launchUrl(
+      Uri.parse('https://library.playstation.com'),
+      mode: LaunchMode.externalApplication,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final s = state;
-    final trendingGames = kStoreCatalog
+    final l10n = AppLocalizations.of(context)!;
+    final popularGames = s.catalogItems
         .where((g) => g.popularInCI && g.category == 'game')
         .take(6)
         .toList();
@@ -44,282 +40,133 @@ class PlayScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
-        // ─── Official PS App Style Recently Played Horizontal Carousel ───
-        Row(
-          children: [
-            const Text(
-              'Recently Played',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
-              ),
+        // ─── Transparent Remote Play & Unofficial Community Notice (Point 3 & 13) ───
+        Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF281707), PsColors.card, Color(0xFF0A2319)],
             ),
-            const Spacer(),
-            TextButton(
-              onPressed: () => onSwitchTab(3),
-              style: TextButton.styleFrom(
-                foregroundColor: PsColors.ciOrange,
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: const Text(
-                'Game Library',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        if (s.psnTitles.isNotEmpty)
-          SizedBox(
-            height: 196,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: s.psnTitles.take(10).length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (ctx, idx) {
-                final t = s.psnTitles[idx];
-                return InkWell(
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: () => _openPsnGameHub(context, t),
-                  child: SizedBox(
-                    width: 146,
+            border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(
+                      'assets/ivoryplay_icon.png',
+                      width: 42,
+                      height: 42,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Stack(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(18),
-                              child: t.iconUrl.isNotEmpty
-                                  ? Image.network(
-                                      t.iconUrl,
-                                      width: 146,
-                                      height: 146,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, _, _) =>
-                                          _fallbackTile(t.platform),
-                                    )
-                                  : _fallbackTile(t.platform),
-                            ),
-                            Positioned(
-                              left: 8,
-                              top: 8,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.72),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  t.platform,
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w900,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              right: 8,
-                              bottom: 8,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: PsColors.ciOrange,
-                                  borderRadius: BorderRadius.circular(99),
-                                ),
-                                child: Text(
-                                  '${t.progress}%',
-                                  style: const TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w900,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
                         Text(
-                          t.titleName,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                          l10n.remotePlayNoticeTitle,
                           style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w900,
                             color: Colors.white,
-                            height: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.unofficialTag,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: PsColors.ciOrangeSoft,
                           ),
                         ),
                       ],
                     ),
                   ),
-                );
-              },
-            ),
-          )
-        else
-          // Official-style onboarding card when PSN not yet linked
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF281808), PsColors.card, Color(0xFF0A241A)],
+                ],
               ),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.asset(
-                        'assets/ps_ci_icon.png',
-                        width: 44,
-                        height: 44,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Connect Your PSN & Console',
-                            style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                            ),
-                          ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Sync live Trophies, Games, Friends & Wake PS5/PS4',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: PsColors.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+              const SizedBox(height: 9),
+              Text(
+                l10n.remotePlayNoticeBody,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFFCBD5E1),
+                  height: 1.4,
                 ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => PsnLinkScreen(state: s),
-                          ),
-                        ),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(vertical: 11),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                        ),
-                        icon: const Icon(Icons.link_rounded, size: 17),
-                        label: const Text(
-                          'Link PSN Account',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w900,
-                          ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ConsoleControlScreen(state: s),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton.icon(
-                      onPressed: s.scanningConsoles
-                          ? null
-                          : () => s.scanForConsoles(),
                       style: FilledButton.styleFrom(
-                        backgroundColor: PsColors.ciGreen,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 11,
-                        ),
+                        backgroundColor: Colors.white,
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(vertical: 11),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(99),
                         ),
                       ),
-                      icon: s.scanningConsoles
-                          ? const SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(Icons.radar_rounded, size: 17),
-                      label: const Text(
-                        'Scan Wi-Fi',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
+                      icon: const Icon(Icons.gamepad_rounded, size: 17),
+                      label: Text(
+                        l10n.consoleControlHub,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
                     ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-        const SizedBox(height: 16),
-
-        // ─── Official-Style Quick Actions Strip (Console + Remote Download) ───
-        Row(
-          children: [
-            Expanded(
-              child: _quickPill(
-                icon: Icons.download_for_offline_rounded,
-                label: 'Download to Console',
-                sublabel: 'PS Web Library',
-                accent: PsColors.ciGreen,
-                onTap: () => _openWebLibrary(context),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _quickPill(
-                icon: Icons.gamepad_rounded,
-                label: 'PS5 Control Hub',
-                sublabel: s.consoles.isNotEmpty
-                    ? '${s.consoles.first.hostName} · Wake'
-                    : 'Wake & Remote Play',
-                accent: PsColors.ciOrange,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => ConsoleControlScreen(state: s),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  FilledButton.icon(
+                    onPressed: s.scanningConsoles
+                        ? null
+                        : () => s.scanForConsoles(),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: PsColors.ciGreen,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 11,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                    ),
+                    icon: s.scanningConsoles
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.radar_rounded, size: 17),
+                    label: Text(
+                      s.scanningConsoles ? l10n.scanning : l10n.scanWifi,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
 
         if (s.consoles.isNotEmpty) ...[
@@ -337,162 +184,205 @@ class PlayScreen extends StatelessWidget {
           ),
         ],
 
+        const SizedBox(height: 14),
+
+        // ─── Quick Actions Strip ───
+        Row(
+          children: [
+            Expanded(
+              child: _quickPill(
+                icon: Icons.download_for_offline_rounded,
+                label: l10n.downloadToConsole,
+                sublabel: l10n.officialWebLibrary,
+                accent: PsColors.ciGreen,
+                onTap: () => _openWebLibrary(context),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _quickPill(
+                icon: Icons.person_outline_rounded,
+                label: s.gamerTag,
+                sublabel: '${s.consoleModel} · ${s.city}',
+                accent: PsColors.ciOrange,
+                onTap: onEditProfile,
+              ),
+            ),
+          ],
+        ),
+
         const SizedBox(height: 16),
 
-        // ─── Trophy Progress Card ───
+        // ─── Local Trophy Tracker Card ───
         TrophySummaryCard(
-          level: s.displayTrophyLevel,
-          progress: s.psnAccount?.progress ?? 64,
-          platinum: s.displayPlatinum,
-          gold: s.displayGold,
-          silver: s.displaySilver,
-          bronze: s.displayBronze,
-          isRealSynced: s.isPsnLinked,
+          level: s.trophyLevel,
+          progress: 60,
+          platinum: s.platinumCount,
+          gold: s.goldCount,
+          silver: s.silverCount,
+          bronze: s.bronzeCount,
+          isRealSynced: false,
         ),
 
         const SizedBox(height: 18),
 
-        // ─── Friends Online Strip (Like Official PS App) ───
+        // ─── Recently Tracked Games ───
         Row(
           children: [
             Text(
-              'Friends (${s.psnFriends.where((f) => f.isOnline).length} Online)',
+              l10n.myTrackedGames,
               style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
+                fontSize: 16.5,
+                fontWeight: FontWeight.w900,
                 color: Colors.white,
               ),
             ),
             const Spacer(),
             TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => SocialScreen(state: s, initialTab: 0),
-                ),
-              ),
+              onPressed: () => onSwitchTab(3),
               style: TextButton.styleFrom(
                 foregroundColor: PsColors.ciOrange,
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text(
-                'View All',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              child: Text(
+                l10n.viewAll,
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
               ),
             ),
           ],
         ),
         const SizedBox(height: 8),
-        if (s.psnFriends.isNotEmpty)
+        if (s.library.isNotEmpty)
           SizedBox(
-            height: 86,
+            height: 158,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: s.psnFriends.take(10).length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemCount: s.library.take(8).length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
               itemBuilder: (_, idx) {
-                final f = s.psnFriends[idx];
-                return SizedBox(
-                  width: 66,
-                  child: Column(
-                    children: [
-                      Stack(
-                        children: [
-                          CircleAvatar(
-                            radius: 25,
-                            backgroundColor: PsColors.card,
-                            backgroundImage: f.avatarUrl.isNotEmpty
-                                ? NetworkImage(f.avatarUrl)
-                                : null,
-                            child: f.avatarUrl.isEmpty
-                                ? Text(
-                                    f.onlineId.substring(0, 2).toUpperCase(),
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : null,
+                final g = s.library[idx];
+                return InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => onSwitchTab(3),
+                  child: Container(
+                    width: 150,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: PsColors.card,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: PsColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          height: 76,
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            gradient: LinearGradient(
+                              colors: [Color(g.accentFrom), Color(g.accentTo)],
+                            ),
                           ),
-                          Positioned(
-                            right: 0,
-                            bottom: 0,
+                          padding: const EdgeInsets.all(8),
+                          child: Align(
+                            alignment: Alignment.topLeft,
                             child: Container(
-                              width: 12,
-                              height: 12,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: f.isOnline
-                                    ? PsColors.ciGreenBright
-                                    : Colors.blueGrey,
-                                border: Border.all(
-                                  color: PsColors.bg,
-                                  width: 2,
+                                color: Colors.black54,
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                              child: Text(
+                                g.platform,
+                                style: const TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w900,
                                 ),
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        f.onlineId,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 7),
+                        Text(
+                          g.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          '${g.hoursPlayed}h · ${g.progressPercent}%',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: PsColors.ciOrangeSoft,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },
             ),
           )
         else
-          InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => SocialScreen(state: s, initialTab: 1),
-              ),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: PsColors.card,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: PsColors.border),
             ),
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: PsColors.card,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: PsColors.border),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.groups_rounded, color: PsColors.ciOrange),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Join Côte d’Ivoire Parties or link PSN to see online friends',
-                      style: TextStyle(fontSize: 12.5, color: PsColors.textMuted),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.libraryEmpty,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: PsColors.textMuted,
                     ),
                   ),
-                  Icon(Icons.chevron_right_rounded, color: PsColors.textMuted),
-                ],
-              ),
+                ),
+                const SizedBox(width: 10),
+                FilledButton(
+                  onPressed: () => onSwitchTab(2),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: PsColors.ciOrange,
+                    foregroundColor: Colors.black,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                  child: Text(
+                    l10n.tabStore,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
 
         const SizedBox(height: 18),
 
-        // ─── Trending in Côte d'Ivoire (FCFA) ───
+        // ─── Popular in Côte d'Ivoire (Live Catalog) ───
         Row(
           children: [
-            const Text(
-              'Popular in Côte d’Ivoire',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
+            Text(
+              l10n.popularInCi,
+              style: const TextStyle(
+                fontSize: 16.5,
+                fontWeight: FontWeight.w900,
                 color: Colors.white,
               ),
             ),
@@ -505,22 +395,22 @@ class PlayScreen extends StatelessWidget {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text(
-                'PS Store',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              child: Text(
+                l10n.tabStore,
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
               ),
             ),
           ],
         ),
         const SizedBox(height: 8),
         SizedBox(
-          height: 178,
+          height: 176,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            itemCount: trendingGames.length,
+            itemCount: popularGames.length,
             separatorBuilder: (_, _) => const SizedBox(width: 10),
             itemBuilder: (_, idx) {
-              final g = trendingGames[idx];
+              final g = popularGames[idx];
               return InkWell(
                 borderRadius: BorderRadius.circular(18),
                 onTap: () => onOpenStoreItem(g),
@@ -561,6 +451,27 @@ class PlayScreen extends StatelessWidget {
                 ),
               );
             },
+          ),
+        ),
+
+        const SizedBox(height: 20),
+
+        // ─── Transparent Unofficial Disclaimer Footer (Point 3) ───
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: PsColors.cardAlt,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: PsColors.border),
+          ),
+          child: Text(
+            l10n.unofficialDisclaimer,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 11,
+              color: PsColors.textMuted,
+              height: 1.4,
+            ),
           ),
         ),
       ],
@@ -619,103 +530,6 @@ class PlayScreen extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _fallbackTile(String platform) => Container(
-        width: 146,
-        height: 146,
-        color: PsColors.card,
-        alignment: Alignment.center,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.sports_esports_rounded,
-                size: 38, color: PsColors.ciOrange),
-            const SizedBox(height: 4),
-            Text(platform, style: const TextStyle(fontWeight: FontWeight.w800)),
-          ],
-        ),
-      );
-
-  void _openPsnGameHub(BuildContext context, PsnTrophyTitle t) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: PsColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: t.iconUrl.isNotEmpty
-                      ? Image.network(
-                          t.iconUrl,
-                          width: 64,
-                          height: 64,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => _fallbackTile(t.platform),
-                        )
-                      : _fallbackTile(t.platform),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        t.titleName,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '${t.platform} · ${t.progress}% Complete (${t.earnedTotal}/${t.definedTotal} Trophies)',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: PsColors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  _openWebLibrary(context);
-                },
-                style: FilledButton.styleFrom(
-                  backgroundColor: PsColors.ciGreen,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                ),
-                icon: const Icon(Icons.download_for_offline_rounded),
-                label: const Text(
-                  'Download to Console (PS Web Library)',
-                  style: TextStyle(fontWeight: FontWeight.w800),
-                ),
               ),
             ),
           ],
