@@ -3,8 +3,7 @@ class DiscoveredConsole {
   final String hostId;
   final String hostName;
   final String hostType; // PS5 or PS4
-  final int statusCode; // 200 awake, 620 standby
-  final String statusText;
+  final int statusCode; // 200 awake, 620 standby, 0 manual/unprobed
   final String runningAppName;
   final String runningAppTitleId;
   final String systemVersion;
@@ -17,7 +16,6 @@ class DiscoveredConsole {
     required this.hostName,
     required this.hostType,
     required this.statusCode,
-    required this.statusText,
     required this.runningAppName,
     required this.runningAppTitleId,
     required this.systemVersion,
@@ -27,6 +25,7 @@ class DiscoveredConsole {
 
   bool get isAwake => statusCode == 200;
   bool get isStandby => statusCode == 620;
+  bool get isManual => statusCode == 0;
   bool get isPs5 => hostType.toUpperCase().contains('PS5') || port == 9302;
 
   Map<String, dynamic> toJson() => {
@@ -35,7 +34,6 @@ class DiscoveredConsole {
         'hostName': hostName,
         'hostType': hostType,
         'statusCode': statusCode,
-        'statusText': statusText,
         'runningAppName': runningAppName,
         'runningAppTitleId': runningAppTitleId,
         'systemVersion': systemVersion,
@@ -49,8 +47,7 @@ class DiscoveredConsole {
         hostId: j['hostId'] as String? ?? '',
         hostName: j['hostName'] as String? ?? 'Console',
         hostType: j['hostType'] as String? ?? 'PS5',
-        statusCode: (j['statusCode'] as num?)?.toInt() ?? 620,
-        statusText: j['statusText'] as String? ?? 'Standby',
+        statusCode: (j['statusCode'] as num?)?.toInt() ?? 0,
         runningAppName: j['runningAppName'] as String? ?? '',
         runningAppTitleId: j['runningAppTitleId'] as String? ?? '',
         systemVersion: j['systemVersion'] as String? ?? '',
@@ -71,7 +68,6 @@ class StoreItem {
   final double priceUsd;
   final int priceXof;
   final int discountPercent;
-  final double rating;
   final int trophyCount;
   final int accentFrom;
   final int accentTo;
@@ -91,7 +87,6 @@ class StoreItem {
     required this.priceUsd,
     required this.priceXof,
     required this.discountPercent,
-    required this.rating,
     required this.trophyCount,
     required this.accentFrom,
     required this.accentTo,
@@ -129,12 +124,11 @@ class StoreItem {
         category: j['category'] as String? ?? 'game',
         platforms: List<String>.from(j['platforms'] as List? ?? const ['PS5']),
         genre: j['genre'] as String? ?? '',
-        releaseYear: (j['releaseYear'] as num?)?.toInt() ?? 2025,
+        releaseYear: (j['releaseYear'] as num?)?.toInt() ?? 2026,
         priceEur: (j['priceEur'] as num?)?.toDouble() ?? 0,
         priceUsd: (j['priceUsd'] as num?)?.toDouble() ?? 0,
         priceXof: (j['priceXof'] as num?)?.toInt() ?? 0,
         discountPercent: (j['discountPercent'] as num?)?.toInt() ?? 0,
-        rating: (j['rating'] as num?)?.toDouble() ?? 4.5,
         trophyCount: (j['trophyCount'] as num?)?.toInt() ?? 0,
         accentFrom: (j['accentFrom'] as num?)?.toInt() ?? 0xFFFF8200,
         accentTo: (j['accentTo'] as num?)?.toInt() ?? 0xFF009E60,
@@ -188,7 +182,8 @@ class GuideArticle {
         summaryEn: j['summaryEn'] as String? ?? '',
         bodyEn: j['bodyEn'] as String? ?? '',
         titleFr: j['titleFr'] as String? ?? (j['titleEn'] as String? ?? ''),
-        summaryFr: j['summaryFr'] as String? ?? (j['summaryEn'] as String? ?? ''),
+        summaryFr:
+            j['summaryFr'] as String? ?? (j['summaryEn'] as String? ?? ''),
         bodyFr: j['bodyFr'] as String? ?? (j['bodyEn'] as String? ?? ''),
       );
 }
@@ -202,7 +197,6 @@ class LocalLibraryGame {
   final int trophiesEarned;
   final int trophiesTotal;
   final bool platinum;
-  final int rating;
   final int accentFrom;
   final int accentTo;
   final String updatedAt;
@@ -216,7 +210,6 @@ class LocalLibraryGame {
     required this.trophiesEarned,
     required this.trophiesTotal,
     required this.platinum,
-    required this.rating,
     required this.accentFrom,
     required this.accentTo,
     required this.updatedAt,
@@ -235,7 +228,6 @@ class LocalLibraryGame {
         'trophiesEarned': trophiesEarned,
         'trophiesTotal': trophiesTotal,
         'platinum': platinum,
-        'rating': rating,
         'accentFrom': accentFrom,
         'accentTo': accentTo,
         'updatedAt': updatedAt,
@@ -250,7 +242,6 @@ class LocalLibraryGame {
         trophiesEarned: (j['trophiesEarned'] as num?)?.toInt() ?? 0,
         trophiesTotal: (j['trophiesTotal'] as num?)?.toInt() ?? 0,
         platinum: j['platinum'] as bool? ?? false,
-        rating: (j['rating'] as num?)?.toInt() ?? 5,
         accentFrom: (j['accentFrom'] as num?)?.toInt() ?? 0xFFFF8200,
         accentTo: (j['accentTo'] as num?)?.toInt() ?? 0xFF009E60,
         updatedAt: j['updatedAt'] as String? ?? '',
@@ -297,8 +288,8 @@ class SquadNote {
       );
 }
 
-String formatFcfa(int amount) {
-  if (amount <= 0) return 'Free';
+String formatFcfa(int amount, {String freeLabel = 'Free'}) {
+  if (amount <= 0) return freeLabel;
   final digits = amount.toString();
   final buf = StringBuffer();
   for (var i = 0; i < digits.length; i++) {

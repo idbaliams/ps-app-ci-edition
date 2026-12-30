@@ -12,13 +12,20 @@
   "remotePlayNoticeTitle": "Full Controller & Screen Streaming",
   "remotePlayNoticeBody": "Remote screen streaming and full DualSense control run through a dedicated companion app (PS Remote Play, Chiaki-ng, or PXPlay) launched in 1 tap from IvoryPlay CI.",
   "wakeConsole": "Wake Console",
+  "wakeShort": "Wake",
   "wakingConsole": "Waking...",
   "scanWifi": "Scan Wi-Fi",
   "scanning": "Scanning...",
   "downloadToConsole": "Download to Console",
   "officialWebLibrary": "Official Web Library",
   "remoteControlSub": "Wake & Remote Play",
-  "trophiesTitle": "Trophy Tracker",
+  "trophiesTitle": "Trophies",
+  "trophiesTotalCount": "{count} total",
+  "@trophiesTotalCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "localTrackerBadge": "LOCAL TRACKER",
   "myTrackedGames": "Recently Tracked",
   "popularInCi": "Popular in Côte d'Ivoire",
@@ -32,14 +39,14 @@
   "cancel": "Cancel",
   "language": "Language",
   "pricesTitle": "Store Prices · CI",
-  "pricesSubtitle": "Estimated FR & US prices converted to FCFA (XOF)",
+  "pricesSubtitle": "MSRP FR & US reference prices in FCFA (XOF)",
   "lastUpdated": "Catalog updated: {date}",
   "@lastUpdated": {
     "placeholders": {
       "date": { "type": "String" }
     }
   },
-  "refreshCatalog": "Refresh Prices",
+  "refreshCatalog": "Refresh",
   "catAll": "All",
   "catGames": "Games",
   "catSubscriptions": "Subscriptions",
@@ -66,12 +73,55 @@
   "done": "Done",
   "noConsoleFound": "No Console Detected Yet",
   "scanPrompt": "Connect your phone and PS5/PS4 to the same Wi-Fi, then tap Scan Wi-Fi.",
+  "consoleStatusAwake": "Awake / Online",
+  "consoleStatusStandby": "Rest Mode",
+  "consoleStatusManual": "Saved manually (tap Scan)",
+  "consoleRunningApp": "Running: {app}",
+  "@consoleRunningApp": {
+    "placeholders": {
+      "app": { "type": "String" }
+    }
+  },
+  "wakeSentMsg": "Wake-Up signal sent to {name} ({ip}).",
+  "@wakeSentMsg": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "ip": { "type": "String" }
+    }
+  },
+  "wakeInvalidKeyMsg": "Missing or invalid Wake key (enter your 8-char hex regist_key in Advanced Settings, or wake directly inside Chiaki-ng).",
+  "wakeNetworkErrorMsg": "Could not reach console on Wi-Fi: {error}",
+  "@wakeNetworkErrorMsg": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "remoteChiakiSub": "Free & open-source PS5/PS4 controller + 1080p stream (works in CI)",
+  "remoteChiakiBadge": "Recommended · Free",
+  "remotePxplaySub": "Third-party PS5 DualSense & touchscreen remote controller",
+  "remotePxplayBadge": "Pro Remote",
+  "remoteSonySub": "Official Sony Remote Play client (if installed on your device)",
+  "remoteSonyBadge": "Official Sony",
   "advancedSettingsTitle": "Advanced Settings (Optional)",
-  "advancedSettingsSub": "Manual console IP & encrypted Wake credential",
-  "advancedHexExplain": "Some consoles require your PSN Wake Credential (16-char hex) to wake from Rest Mode over LAN. Normal users can leave this empty; if entered, it is encrypted on-device with Android Keystore.",
+  "advancedSettingsSub": "Manual console IP & encrypted 8-char hex Wake key",
+  "advancedHexExplain": "Waking a PS5/PS4 over LAN requires your console registration key (up to 8 hexadecimal characters, e.g. from Chiaki-ng's regist_key). It is encrypted on-device with Android Keystore. If you don't have this key, simply wake your console directly inside Chiaki-ng.",
   "consoleIpLabel": "Console IP Address (e.g. 192.168.1.45)",
   "consoleNameLabel": "Console Label (optional)",
-  "wakeCredLabel": "Encrypted Wake Credential (optional hex)",
+  "wakeCredLabel": "Encrypted Wake Key (max 8 hex chars)",
+  "fieldConsoleType": "Type",
+  "fieldStatus": "Status",
+  "fieldHours": "Hours",
+  "fieldTrophies": "Trophies (/{total})",
+  "@fieldTrophies": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+  "fieldPlatinum": "Platinum Unlocked",
+  "fieldSessionTitle": "Session Title",
+  "fieldGame": "Game",
+  "fieldKickoff": "Kickoff / Time",
+  "fieldPlatform": "Platform",
   "saveConsole": "Save Console",
   "probeIp": "Probe IP",
   "installedBadge": "Installed",

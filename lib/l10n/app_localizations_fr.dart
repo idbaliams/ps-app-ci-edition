@@ -48,6 +48,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wakeConsole => 'Allumer (Wake)';
 
   @override
+  String get wakeShort => 'Réveil';
+
+  @override
   String get wakingConsole => 'Réveil...';
 
   @override
@@ -66,7 +69,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get remoteControlSub => 'Réveil Wi-Fi & Remote Play';
 
   @override
-  String get trophiesTitle => 'Suivi des Trophées';
+  String get trophiesTitle => 'Trophées';
+
+  @override
+  String trophiesTotalCount(int count) {
+    return '$count au total';
+  }
 
   @override
   String get localTrackerBadge => 'SUIVI LOCAL';
@@ -108,7 +116,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pricesTitle => 'Prix Store · CI';
 
   @override
-  String get pricesSubtitle => 'Prix estimés FR & US convertis en FCFA (XOF)';
+  String get pricesSubtitle =>
+      'Prix de référence FR & US convertis en FCFA (XOF)';
 
   @override
   String lastUpdated(String date) {
@@ -188,14 +197,64 @@ class AppLocalizationsFr extends AppLocalizations {
       'Connectez votre téléphone et votre PS5/PS4 au même Wi-Fi, puis appuyez sur Scanner Wi-Fi.';
 
   @override
+  String get consoleStatusAwake => 'Allumée / En ligne';
+
+  @override
+  String get consoleStatusStandby => 'Mode repos';
+
+  @override
+  String get consoleStatusManual => 'Enregistrée (appuyez sur Scanner)';
+
+  @override
+  String consoleRunningApp(String app) {
+    return 'En cours : $app';
+  }
+
+  @override
+  String wakeSentMsg(String name, String ip) {
+    return 'Signal de réveil envoyé à $name ($ip).';
+  }
+
+  @override
+  String get wakeInvalidKeyMsg =>
+      'Clé Wake invalide ou manquante (saisissez votre regist_key hex de 8 caractères max dans Paramètres avancés, ou réveillez directement depuis Chiaki-ng).';
+
+  @override
+  String wakeNetworkErrorMsg(String error) {
+    return 'Impossible de joindre la console en Wi-Fi : $error';
+  }
+
+  @override
+  String get remoteChiakiSub =>
+      'Contrôle PS5/PS4 gratuit & open-source + streaming 1080p (compatible CI)';
+
+  @override
+  String get remoteChiakiBadge => 'Recommandé · Gratuit';
+
+  @override
+  String get remotePxplaySub =>
+      'Application tierce complète avec DualSense et commandes tactiles';
+
+  @override
+  String get remotePxplayBadge => 'Remote Pro';
+
+  @override
+  String get remoteSonySub =>
+      'Client officiel Sony Remote Play (si déjà installé sur votre téléphone)';
+
+  @override
+  String get remoteSonyBadge => 'Sony Officiel';
+
+  @override
   String get advancedSettingsTitle => 'Paramètres avancés (Optionnel)';
 
   @override
-  String get advancedSettingsSub => 'IP manuelle & clé Wake chiffrée';
+  String get advancedSettingsSub =>
+      'IP manuelle & clé Wake hex (8 car. max) chiffrée';
 
   @override
   String get advancedHexExplain =>
-      'Certaines consoles demandent une clé Wake (16 caractères hex) pour sortir du mode repos en LAN. Les utilisateurs normaux peuvent laisser ce champ vide ; s\'il est saisi, il est chiffré localement via Android Keystore.';
+      'Le réveil d\'une PS5/PS4 en LAN nécessite votre clé d\'enregistrement console (8 caractères hexadécimaux maximum, ex. regist_key de Chiaki-ng). Elle est chiffrée localement via Android Keystore. Si vous ne l\'avez pas, réveillez simplement la console directement dans Chiaki-ng.';
 
   @override
   String get consoleIpLabel => 'Adresse IP console (ex : 192.168.1.45)';
@@ -204,7 +263,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String get consoleNameLabel => 'Nom de la console (optionnel)';
 
   @override
-  String get wakeCredLabel => 'Clé Wake chiffrée (hex optionnel)';
+  String get wakeCredLabel => 'Clé Wake chiffrée (8 car. hex max)';
+
+  @override
+  String get fieldConsoleType => 'Type';
+
+  @override
+  String get fieldStatus => 'Statut';
+
+  @override
+  String get fieldHours => 'Heures';
+
+  @override
+  String fieldTrophies(int total) {
+    return 'Trophées (/$total)';
+  }
+
+  @override
+  String get fieldPlatinum => 'Platine débloqué';
+
+  @override
+  String get fieldSessionTitle => 'Titre de la session';
+
+  @override
+  String get fieldGame => 'Jeu';
+
+  @override
+  String get fieldKickoff => 'Heure / Rendez-vous';
+
+  @override
+  String get fieldPlatform => 'Plateforme';
 
   @override
   String get saveConsole => 'Enregistrer';

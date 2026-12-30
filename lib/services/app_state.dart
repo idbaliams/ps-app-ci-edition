@@ -14,6 +14,7 @@ class AppState extends ChangeNotifier {
   static const _kConsoles = 'ivoryplay_consoles_v2';
   static const _kSquads = 'ivoryplay_squads_v2';
   static const _kLocale = 'ivoryplay_locale_v2';
+  static const _kCurrency = 'ivoryplay_currency_v2';
   static const _kSecureWakeCred = 'ivoryplay_secure_wake_cred_v2';
 
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage(
@@ -25,16 +26,13 @@ class AppState extends ChangeNotifier {
   bool refreshingCatalog = false;
   String? lastConsoleMessage;
 
-  // Locale (defaults to French on fr devices, English otherwise, toggleable in-app)
   Locale locale = const Locale('fr');
 
-  // Remote live catalog (FCFA/EUR/USD + verified guides)
   List<StoreItem> catalogItems = kFallbackCatalog;
   List<GuideArticle> guides = kFallbackGuides;
   String catalogLastUpdated = kFallbackLastUpdated;
   bool catalogIsLive = false;
 
-  // Local gamer profile (no Sony credentials ever requested or stored!)
   String gamerTag = 'IvoryPlayer_225';
   String consoleModel = 'PS5';
   String storeRegion = 'FR';
@@ -45,7 +43,6 @@ class AppState extends ChangeNotifier {
   int silverCount = 0;
   int bronzeCount = 0;
 
-  // Encrypted advanced LAN Wake credential (stored ONLY in FlutterSecureStorage)
   String _wakeCredential = '';
   String get wakeCredential => _wakeCredential;
   bool get hasWakeCredential => _wakeCredential.trim().isNotEmpty;
@@ -53,12 +50,11 @@ class AppState extends ChangeNotifier {
   List<LocalLibraryGame> library = [];
   List<DiscoveredConsole> consoles = [];
   List<SquadNote> squads = [];
-  String currency = 'XOF'; // XOF | EUR | USD
+  String currency = 'XOF'; // XOF | EUR | USD (persisted!)
 
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
 
-    // Language preference (default to system locale if fr/en, else fr for Côte d'Ivoire)
     final savedLang = prefs.getString(_kLocale);
     if (savedLang == 'en' || savedLang == 'fr') {
       locale = Locale(savedLang!);
@@ -67,7 +63,13 @@ class AppState extends ChangeNotifier {
       locale = sysLang == 'en' ? const Locale('en') : const Locale('fr');
     }
 
-    // Load cached/fallback catalog immediately, then refresh live in background
+    final savedCurrency = prefs.getString(_kCurrency);
+    if (savedCurrency == 'XOF' ||
+        savedCurrency == 'EUR' ||
+        savedCurrency == 'USD') {
+      currency = savedCurrency!;
+    }
+
     final cachedCatalog = await CatalogService.loadCachedOrFallback();
     catalogItems = cachedCatalog.items;
     guides = cachedCatalog.guides;
@@ -127,7 +129,6 @@ class AppState extends ChangeNotifier {
     initialized = true;
     notifyListeners();
 
-    // Non-blocking remote catalog refresh
     refreshCatalog();
   }
 
@@ -138,18 +139,19 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setCurrency(String value) {
+  Future<void> setCurrency(String value) async {
     currency = value;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kCurrency, value);
     notifyListeners();
   }
 
   String formatStorePrice(StoreItem item) {
-    if (item.priceXof <= 0) {
-      return locale.languageCode == 'fr' ? 'Gratuit' : 'Free';
-    }
+    final freeLabel = locale.languageCode == 'fr' ? 'Gratuit' : 'Free';
+    if (item.priceXof <= 0) return freeLabel;
     if (currency == 'EUR') return '€${item.finalEur.toStringAsFixed(2)}';
     if (currency == 'USD') return '\$${item.finalUsd.toStringAsFixed(2)}';
-    return formatFcfa(item.finalXof);
+    return formatFcfa(item.finalXof, freeLabel: freeLabel);
   }
 
   Future<bool> refreshCatalog() async {
@@ -259,14 +261,13 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<String> wakeConsole(DiscoveredConsole console) async {
-    final msg = await ConsoleDiscoveryService.wakeConsole(
+  Future<WakeResult> wakeConsole(DiscoveredConsole console) async {
+    final result = await ConsoleDiscoveryService.wakeConsole(
       console,
-      userCredential: _wakeCredential,
+      userCredentialHex: _wakeCredential,
     );
-    lastConsoleMessage = msg;
     notifyListeners();
-    return msg;
+    return result;
   }
 
   Future<void> addManualConsole({
@@ -282,8 +283,7 @@ class AppState extends ChangeNotifier {
       hostId: 'manual-${ip.trim()}',
       hostName: name.trim().isNotEmpty ? name.trim() : '$type (${ip.trim()})',
       hostType: type,
-      statusCode: 620,
-      statusText: 'Saved (tap Wake or Scan)',
+      statusCode: 0,
       runningAppName: '',
       runningAppTitleId: '',
       systemVersion: '',
@@ -324,7 +324,6 @@ class AppState extends ChangeNotifier {
       trophiesEarned: existing?.trophiesEarned ?? 0,
       trophiesTotal: existing?.trophiesTotal ?? item.trophyCount,
       platinum: existing?.platinum ?? false,
-      rating: existing?.rating ?? 5,
       accentFrom: item.accentFrom,
       accentTo: item.accentTo,
       updatedAt: DateTime.now().toIso8601String(),

@@ -174,10 +174,14 @@ class PlayScreen extends StatelessWidget {
           ConsoleTileCard(
             console: s.consoles.first,
             onWake: () async {
-              final msg = await s.wakeConsole(s.consoles.first);
+              final res = await s.wakeConsole(s.consoles.first);
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(msg)),
+                  SnackBar(
+                    content: Text(
+                      localizedWakeMessage(res, s.consoles.first, l10n),
+                    ),
+                  ),
                 );
               }
             },

@@ -48,6 +48,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wakeConsole => 'Wake Console';
 
   @override
+  String get wakeShort => 'Wake';
+
+  @override
   String get wakingConsole => 'Waking...';
 
   @override
@@ -66,7 +69,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remoteControlSub => 'Wake & Remote Play';
 
   @override
-  String get trophiesTitle => 'Trophy Tracker';
+  String get trophiesTitle => 'Trophies';
+
+  @override
+  String trophiesTotalCount(int count) {
+    return '$count total';
+  }
 
   @override
   String get localTrackerBadge => 'LOCAL TRACKER';
@@ -108,8 +116,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pricesTitle => 'Store Prices · CI';
 
   @override
-  String get pricesSubtitle =>
-      'Estimated FR & US prices converted to FCFA (XOF)';
+  String get pricesSubtitle => 'MSRP FR & US reference prices in FCFA (XOF)';
 
   @override
   String lastUpdated(String date) {
@@ -117,7 +124,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get refreshCatalog => 'Refresh Prices';
+  String get refreshCatalog => 'Refresh';
 
   @override
   String get catAll => 'All';
@@ -189,15 +196,64 @@ class AppLocalizationsEn extends AppLocalizations {
       'Connect your phone and PS5/PS4 to the same Wi-Fi, then tap Scan Wi-Fi.';
 
   @override
+  String get consoleStatusAwake => 'Awake / Online';
+
+  @override
+  String get consoleStatusStandby => 'Rest Mode';
+
+  @override
+  String get consoleStatusManual => 'Saved manually (tap Scan)';
+
+  @override
+  String consoleRunningApp(String app) {
+    return 'Running: $app';
+  }
+
+  @override
+  String wakeSentMsg(String name, String ip) {
+    return 'Wake-Up signal sent to $name ($ip).';
+  }
+
+  @override
+  String get wakeInvalidKeyMsg =>
+      'Missing or invalid Wake key (enter your 8-char hex regist_key in Advanced Settings, or wake directly inside Chiaki-ng).';
+
+  @override
+  String wakeNetworkErrorMsg(String error) {
+    return 'Could not reach console on Wi-Fi: $error';
+  }
+
+  @override
+  String get remoteChiakiSub =>
+      'Free & open-source PS5/PS4 controller + 1080p stream (works in CI)';
+
+  @override
+  String get remoteChiakiBadge => 'Recommended · Free';
+
+  @override
+  String get remotePxplaySub =>
+      'Third-party PS5 DualSense & touchscreen remote controller';
+
+  @override
+  String get remotePxplayBadge => 'Pro Remote';
+
+  @override
+  String get remoteSonySub =>
+      'Official Sony Remote Play client (if installed on your device)';
+
+  @override
+  String get remoteSonyBadge => 'Official Sony';
+
+  @override
   String get advancedSettingsTitle => 'Advanced Settings (Optional)';
 
   @override
   String get advancedSettingsSub =>
-      'Manual console IP & encrypted Wake credential';
+      'Manual console IP & encrypted 8-char hex Wake key';
 
   @override
   String get advancedHexExplain =>
-      'Some consoles require your PSN Wake Credential (16-char hex) to wake from Rest Mode over LAN. Normal users can leave this empty; if entered, it is encrypted on-device with Android Keystore.';
+      'Waking a PS5/PS4 over LAN requires your console registration key (up to 8 hexadecimal characters, e.g. from Chiaki-ng\'s regist_key). It is encrypted on-device with Android Keystore. If you don\'t have this key, simply wake your console directly inside Chiaki-ng.';
 
   @override
   String get consoleIpLabel => 'Console IP Address (e.g. 192.168.1.45)';
@@ -206,7 +262,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get consoleNameLabel => 'Console Label (optional)';
 
   @override
-  String get wakeCredLabel => 'Encrypted Wake Credential (optional hex)';
+  String get wakeCredLabel => 'Encrypted Wake Key (max 8 hex chars)';
+
+  @override
+  String get fieldConsoleType => 'Type';
+
+  @override
+  String get fieldStatus => 'Status';
+
+  @override
+  String get fieldHours => 'Hours';
+
+  @override
+  String fieldTrophies(int total) {
+    return 'Trophies (/$total)';
+  }
+
+  @override
+  String get fieldPlatinum => 'Platinum Unlocked';
+
+  @override
+  String get fieldSessionTitle => 'Session Title';
+
+  @override
+  String get fieldGame => 'Game';
+
+  @override
+  String get fieldKickoff => 'Kickoff / Time';
+
+  @override
+  String get fieldPlatform => 'Platform';
 
   @override
   String get saveConsole => 'Save Console';

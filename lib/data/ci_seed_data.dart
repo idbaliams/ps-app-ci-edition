@@ -13,25 +13,24 @@ const List<String> kCiCities = [
 
 const String kFallbackLastUpdated = '2026-12-30';
 
-/// Offline fallback catalog used only if remote catalog.json is unreachable.
+/// Offline fallback catalog (MSRP reference prices only — 0% unverified discounts, no unsourced ratings).
 const List<StoreItem> kFallbackCatalog = [
   StoreItem(
-    id: 'ea-sports-fc-26',
-    title: 'EA SPORTS FC™ 26',
+    id: 'ea-sports-fc-27',
+    title: 'EA SPORTS FC™ 27',
     publisher: 'Electronic Arts',
     category: 'game',
     platforms: ['PS5', 'PS4'],
     genre: 'Sports',
-    releaseYear: 2025,
+    releaseYear: 2026,
     priceEur: 79.99,
     priceUsd: 69.99,
     priceXof: 52500,
-    discountPercent: 25,
-    rating: 4.7,
+    discountPercent: 0,
     trophyCount: 41,
     accentFrom: 0xFF0C7C59,
     accentTo: 0xFF062C43,
-    badge: 'Popular in CI',
+    badge: 'MSRP Ref.',
     description:
         'Football simulation with Ultimate Team, Rush 5v5, and Clubs across PS5 & PS4.',
     popularInCI: true,
@@ -47,12 +46,11 @@ const List<StoreItem> kFallbackCatalog = [
     priceEur: 39.99,
     priceUsd: 39.99,
     priceXof: 26200,
-    discountPercent: 50,
-    rating: 4.9,
+    discountPercent: 0,
     trophyCount: 78,
     accentFrom: 0xFF1F6F43,
     accentTo: 0xFF161B2E,
-    badge: 'Classic Hit',
+    badge: 'MSRP Ref.',
     description:
         'Story mode and GTA Online with 60 FPS performance and fast loading on PS5.',
     popularInCI: true,
@@ -68,8 +66,7 @@ const List<StoreItem> kFallbackCatalog = [
     priceEur: 79.99,
     priceUsd: 69.99,
     priceXof: 52500,
-    discountPercent: 20,
-    rating: 4.6,
+    discountPercent: 0,
     trophyCount: 45,
     accentFrom: 0xFFB45309,
     accentTo: 0xFF111827,
@@ -89,12 +86,11 @@ const List<StoreItem> kFallbackCatalog = [
     priceEur: 79.99,
     priceUsd: 69.99,
     priceXof: 52500,
-    discountPercent: 30,
-    rating: 4.9,
+    discountPercent: 0,
     trophyCount: 42,
     accentFrom: 0xFFB91C1C,
     accentTo: 0xFF0F172A,
-    badge: 'PS5 Exclusive',
+    badge: 'PS5',
     description:
         'Open-world action adventure featuring Peter Parker and Miles Morales in New York.',
     popularInCI: true,
@@ -110,8 +106,7 @@ const List<StoreItem> kFallbackCatalog = [
     priceEur: 69.99,
     priceUsd: 69.99,
     priceXof: 45900,
-    discountPercent: 35,
-    rating: 4.8,
+    discountPercent: 0,
     trophyCount: 47,
     accentFrom: 0xFF7C2D12,
     accentTo: 0xFF1E1B4B,
@@ -132,7 +127,6 @@ const List<StoreItem> kFallbackCatalog = [
     priceUsd: 79.99,
     priceXof: 47200,
     discountPercent: 0,
-    rating: 4.7,
     trophyCount: 0,
     accentFrom: 0xFFCA8A04,
     accentTo: 0xFF1F2937,
@@ -153,7 +147,6 @@ const List<StoreItem> kFallbackCatalog = [
     priceUsd: 21.8,
     priceXof: 13200,
     discountPercent: 0,
-    rating: 4.9,
     trophyCount: 0,
     accentFrom: 0xFFFF8200,
     accentTo: 0xFF2B1807,
@@ -174,7 +167,6 @@ const List<StoreItem> kFallbackCatalog = [
     priceUsd: 50.0,
     priceXof: 30250,
     discountPercent: 0,
-    rating: 4.8,
     trophyCount: 0,
     accentFrom: 0xFF2563EB,
     accentTo: 0xFF1E1B4B,
@@ -214,15 +206,15 @@ const List<GuideArticle> kFallbackGuides = [
     accentTo: 0xFF0F172A,
     titleEn: 'How to Enable Wi-Fi Wake & Remote Downloads on PS5',
     summaryEn:
-        'Two required Rest Mode settings so your console responds on Wi-Fi and accepts web downloads.',
+        'Required Rest Mode settings so your console responds on Wi-Fi and accepts web downloads.',
     bodyEn:
-        "On your PS5, open Settings > System > Power Saving > Features Available in Rest Mode. Turn ON both 'Stay Connected to the Internet' and 'Enable Turning On PS5 from Network'. Then put your PS5 in Rest Mode (orange light) instead of full Power Off.",
+        "On your PS5, open Settings > System > Power Saving > Features Available in Rest Mode. Turn ON both 'Stay Connected to the Internet' and 'Enable Turning On PS5 from Network'. Note: LAN Wake requires your 8-char hex regist_key, or you can wake directly inside Chiaki-ng.",
     titleFr:
         'Activer le réveil Wi-Fi et les téléchargements à distance sur PS5',
     summaryFr:
-        'Les deux réglages indispensables du mode repos pour réveiller votre PS5 et lancer vos téléchargements.',
+        'Les réglages indispensables du mode repos pour réveiller votre PS5 et lancer vos téléchargements.',
     bodyFr:
-        "Sur votre PS5, ouvrez Paramètres > Système > Gestion de l'alimentation > Fonctionnalités disponibles en mode repos. Activez « Rester connecté à Internet » ainsi que « Autoriser l'allumage de la PS5 depuis le réseau ». Mettez ensuite la console en mode repos (voyant orange).",
+        "Sur votre PS5, ouvrez Paramètres > Système > Gestion de l'alimentation > Fonctionnalités disponibles en mode repos. Activez « Rester connecté à Internet » ainsi que « Autoriser l'allumage de la PS5 depuis le réseau ». Remarque : le réveil LAN demande votre clé hexadécimale à 8 caractères (regist_key), ou peut être lancé directement depuis Chiaki-ng.",
   ),
   GuideArticle(
     id: 'guide-remote-play-ci',

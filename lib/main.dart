@@ -322,7 +322,7 @@ class _IvoryPlayCiAppState extends State<IvoryPlayCiApp> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${l10n.appTitle} v2.0.0',
+                      '${l10n.appTitle} v2.0.1',
                       style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w900,

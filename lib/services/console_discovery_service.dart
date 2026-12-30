@@ -3,6 +3,19 @@ import 'dart:convert';
 import 'dart:io';
 import '../models/ps_models.dart';
 
+enum WakeResultStatus {
+  sent,
+  invalidOrMissingKey,
+  networkError,
+}
+
+class WakeResult {
+  final WakeResultStatus status;
+  final String? errorDetail;
+
+  const WakeResult(this.status, {this.errorDetail});
+}
+
 /// Native PlayStation LAN Device Discovery Protocol (DDP) & Wake-Up engine.
 /// Uses real UDP sockets on port 9302 (PS5) and port 987 (PS4) over the user's
 /// local Wi-Fi network.
@@ -48,7 +61,6 @@ class ConsoleDiscoveryService {
       final ps5Bytes = utf8.encode(_ps5SearchPacket);
       final ps4Bytes = utf8.encode(_ps4SearchPacket);
 
-      // Send two rapid bursts for Wi-Fi UDP reliability
       for (var burst = 0; burst < 2; burst++) {
         for (final target in targets) {
           try {
@@ -69,7 +81,7 @@ class ConsoleDiscoveryService {
 
       await completer.future;
     } catch (_) {
-      // Return whatever was discovered (empty if network unavailable)
+      // Return whatever was discovered
     } finally {
       socket?.close();
     }
@@ -79,11 +91,26 @@ class ConsoleDiscoveryService {
     return list;
   }
 
+  /// Parses an up to 8-character hexadecimal registration key (`regist_key`)
+  /// into the decimal integer required by Sony's DDP WAKEUP packet.
+  static int? parseWakeCredential(String hexInput) {
+    final key = hexInput.trim();
+    if (key.isEmpty || key.length > 8) return null;
+    if (!RegExp(r'^[0-9a-fA-F]{1,8}$').hasMatch(key)) return null;
+    return int.tryParse(key, radix: 16);
+  }
+
   /// Send a PlayStation DDP WAKEUP packet to turn on a PS5 or PS4 from Rest Mode.
-  static Future<String> wakeConsole(
+  /// Matches Chiaki-ng's DDP format: `client-type:vr` and decimal `user-credential`.
+  static Future<WakeResult> wakeConsole(
     DiscoveredConsole console, {
-    String userCredential = '',
+    required String userCredentialHex,
   }) async {
+    final cred = parseWakeCredential(userCredentialHex);
+    if (cred == null) {
+      return const WakeResult(WakeResultStatus.invalidOrMissingKey);
+    }
+
     RawDatagramSocket? socket;
     try {
       final addr = InternetAddress(console.ip);
@@ -92,13 +119,10 @@ class ConsoleDiscoveryService {
 
       final isPs5 = console.isPs5;
       final protocolVersion = isPs5 ? '00030010' : '00020020';
-      final cred = userCredential.trim().isNotEmpty
-          ? userCredential.trim()
-          : '0000000000000000';
 
       final packet = StringBuffer()
         ..write('WAKEUP * HTTP/1.1\n')
-        ..write('client-type:a\n')
+        ..write('client-type:vr\n')
         ..write('auth-type:R\n')
         ..write('model:w\n')
         ..write('app-type:r\n')
@@ -113,9 +137,12 @@ class ConsoleDiscoveryService {
         await Future<void>.delayed(const Duration(milliseconds: 120));
       }
 
-      return 'Wake-Up signal sent to ${console.hostName} (${console.ip}:$port). Make sure Rest Mode network wake is enabled on your console.';
+      return const WakeResult(WakeResultStatus.sent);
     } catch (e) {
-      return 'Could not reach ${console.ip}: $e';
+      return WakeResult(
+        WakeResultStatus.networkError,
+        errorDetail: e.toString(),
+      );
     } finally {
       socket?.close();
     }
@@ -151,7 +178,7 @@ class ConsoleDiscoveryService {
         }
       }
     } catch (_) {
-      // Fallback to 255.255.255.255 only
+      // Fallback to 255.255.255.255
     }
     return targets;
   }
@@ -173,9 +200,6 @@ class ConsoleDiscoveryService {
     final statusParts = lines.first.split(' ');
     final statusCode =
         statusParts.length >= 2 ? int.tryParse(statusParts[1]) ?? 620 : 620;
-    final statusText = statusParts.length >= 3
-        ? statusParts.sublist(2).join(' ')
-        : (statusCode == 200 ? 'Online' : 'Standby');
 
     final headers = <String, String>{};
     for (var i = 1; i < lines.length; i++) {
@@ -187,8 +211,8 @@ class ConsoleDiscoveryService {
       }
     }
 
-    final hostType = headers['host-type'] ??
-        (remotePort == ps5Port ? 'PS5' : 'PS4');
+    final hostType =
+        headers['host-type'] ?? (remotePort == ps5Port ? 'PS5' : 'PS4');
     final hostName = headers['host-name'] ?? '$hostType ($ip)';
     final hostId = headers['host-id'] ?? ip;
     final runningAppName = headers['running-app-name'] ?? '';
@@ -201,7 +225,6 @@ class ConsoleDiscoveryService {
       hostName: hostName,
       hostType: hostType,
       statusCode: statusCode,
-      statusText: statusCode == 200 ? 'Awake / Online' : 'Rest Mode ($statusText)',
       runningAppName: runningAppName,
       runningAppTitleId: runningAppTitleId,
       systemVersion: systemVersion,

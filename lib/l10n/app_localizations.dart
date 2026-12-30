@@ -170,6 +170,12 @@ abstract class AppLocalizations {
   /// **'Wake Console'**
   String get wakeConsole;
 
+  /// No description provided for @wakeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake'**
+  String get wakeShort;
+
   /// No description provided for @wakingConsole.
   ///
   /// In en, this message translates to:
@@ -209,8 +215,14 @@ abstract class AppLocalizations {
   /// No description provided for @trophiesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Trophy Tracker'**
+  /// **'Trophies'**
   String get trophiesTitle;
+
+  /// No description provided for @trophiesTotalCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} total'**
+  String trophiesTotalCount(int count);
 
   /// No description provided for @localTrackerBadge.
   ///
@@ -293,7 +305,7 @@ abstract class AppLocalizations {
   /// No description provided for @pricesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Estimated FR & US prices converted to FCFA (XOF)'**
+  /// **'MSRP FR & US reference prices in FCFA (XOF)'**
   String get pricesSubtitle;
 
   /// No description provided for @lastUpdated.
@@ -305,7 +317,7 @@ abstract class AppLocalizations {
   /// No description provided for @refreshCatalog.
   ///
   /// In en, this message translates to:
-  /// **'Refresh Prices'**
+  /// **'Refresh'**
   String get refreshCatalog;
 
   /// No description provided for @catAll.
@@ -434,6 +446,84 @@ abstract class AppLocalizations {
   /// **'Connect your phone and PS5/PS4 to the same Wi-Fi, then tap Scan Wi-Fi.'**
   String get scanPrompt;
 
+  /// No description provided for @consoleStatusAwake.
+  ///
+  /// In en, this message translates to:
+  /// **'Awake / Online'**
+  String get consoleStatusAwake;
+
+  /// No description provided for @consoleStatusStandby.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest Mode'**
+  String get consoleStatusStandby;
+
+  /// No description provided for @consoleStatusManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved manually (tap Scan)'**
+  String get consoleStatusManual;
+
+  /// No description provided for @consoleRunningApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Running: {app}'**
+  String consoleRunningApp(String app);
+
+  /// No description provided for @wakeSentMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake-Up signal sent to {name} ({ip}).'**
+  String wakeSentMsg(String name, String ip);
+
+  /// No description provided for @wakeInvalidKeyMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing or invalid Wake key (enter your 8-char hex regist_key in Advanced Settings, or wake directly inside Chiaki-ng).'**
+  String get wakeInvalidKeyMsg;
+
+  /// No description provided for @wakeNetworkErrorMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach console on Wi-Fi: {error}'**
+  String wakeNetworkErrorMsg(String error);
+
+  /// No description provided for @remoteChiakiSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Free & open-source PS5/PS4 controller + 1080p stream (works in CI)'**
+  String get remoteChiakiSub;
+
+  /// No description provided for @remoteChiakiBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended · Free'**
+  String get remoteChiakiBadge;
+
+  /// No description provided for @remotePxplaySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Third-party PS5 DualSense & touchscreen remote controller'**
+  String get remotePxplaySub;
+
+  /// No description provided for @remotePxplayBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro Remote'**
+  String get remotePxplayBadge;
+
+  /// No description provided for @remoteSonySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Sony Remote Play client (if installed on your device)'**
+  String get remoteSonySub;
+
+  /// No description provided for @remoteSonyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Sony'**
+  String get remoteSonyBadge;
+
   /// No description provided for @advancedSettingsTitle.
   ///
   /// In en, this message translates to:
@@ -443,13 +533,13 @@ abstract class AppLocalizations {
   /// No description provided for @advancedSettingsSub.
   ///
   /// In en, this message translates to:
-  /// **'Manual console IP & encrypted Wake credential'**
+  /// **'Manual console IP & encrypted 8-char hex Wake key'**
   String get advancedSettingsSub;
 
   /// No description provided for @advancedHexExplain.
   ///
   /// In en, this message translates to:
-  /// **'Some consoles require your PSN Wake Credential (16-char hex) to wake from Rest Mode over LAN. Normal users can leave this empty; if entered, it is encrypted on-device with Android Keystore.'**
+  /// **'Waking a PS5/PS4 over LAN requires your console registration key (up to 8 hexadecimal characters, e.g. from Chiaki-ng\'s regist_key). It is encrypted on-device with Android Keystore. If you don\'t have this key, simply wake your console directly inside Chiaki-ng.'**
   String get advancedHexExplain;
 
   /// No description provided for @consoleIpLabel.
@@ -467,8 +557,62 @@ abstract class AppLocalizations {
   /// No description provided for @wakeCredLabel.
   ///
   /// In en, this message translates to:
-  /// **'Encrypted Wake Credential (optional hex)'**
+  /// **'Encrypted Wake Key (max 8 hex chars)'**
   String get wakeCredLabel;
+
+  /// No description provided for @fieldConsoleType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get fieldConsoleType;
+
+  /// No description provided for @fieldStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get fieldStatus;
+
+  /// No description provided for @fieldHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get fieldHours;
+
+  /// No description provided for @fieldTrophies.
+  ///
+  /// In en, this message translates to:
+  /// **'Trophies (/{total})'**
+  String fieldTrophies(int total);
+
+  /// No description provided for @fieldPlatinum.
+  ///
+  /// In en, this message translates to:
+  /// **'Platinum Unlocked'**
+  String get fieldPlatinum;
+
+  /// No description provided for @fieldSessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session Title'**
+  String get fieldSessionTitle;
+
+  /// No description provided for @fieldGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get fieldGame;
+
+  /// No description provided for @fieldKickoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Kickoff / Time'**
+  String get fieldKickoff;
+
+  /// No description provided for @fieldPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform'**
+  String get fieldPlatform;
 
   /// No description provided for @saveConsole.
   ///

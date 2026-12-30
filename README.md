@@ -4,33 +4,38 @@ Independent, **unofficial** Flutter Android companion app built for console game
 
 > **Disclaimer:** IvoryPlay CI is an independent, unofficial community companion app. It is not affiliated with, endorsed by, or connected to Sony Interactive Entertainment or PlayStation.
 
-## Download Signed APKs (`v2.0.0` · `--split-per-abi`)
+## Download Signed APKs (`--split-per-abi`)
 
-Choose the build that matches your device (all signed with a dedicated PKCS12 release keystore):
+Download the APK matching your device from **[GitHub Releases](https://github.com/idbaliams/ps-app-ci-edition/releases)**:
 
-- **Modern 64-bit Android Phones (`arm64-v8a`, 23.9 MB — Recommended):**
-  [Download IvoryPlay-CI-v2.0.0-arm64-v8a.apk](https://github.com/idbaliams/ps-app-ci-edition/raw/main/releases/IvoryPlay-CI-v2.0.0-arm64-v8a.apk)
-- **32-bit Android Phones (`armeabi-v7a`, 21.7 MB):**
-  [Download IvoryPlay-CI-v2.0.0-armeabi-v7a.apk](https://github.com/idbaliams/ps-app-ci-edition/raw/main/releases/IvoryPlay-CI-v2.0.0-armeabi-v7a.apk)
-- **Android Emulators & x86_64 Devices (`x86_64`, 25.2 MB):**
-  [Download IvoryPlay-CI-v2.0.0-x86_64.apk](https://github.com/idbaliams/ps-app-ci-edition/raw/main/releases/IvoryPlay-CI-v2.0.0-x86_64.apk)
+- `arm64-v8a` — Modern 64-bit Android phones (**Recommended**)
+- `armeabi-v7a` — Older 32-bit Android phones
+- `x86_64` — Android emulators & x86_64 devices
 
-## What Changed in v2.0.0 (Security, Compliance & Localization Audit)
+## What's New in v2.0.1
 
-1. **Multi-ABI Builds (`--split-per-abi`):** Separate release builds for `arm64-v8a`, `armeabi-v7a` (32-bit phones), and `x86_64` (emulators).
-2. **Original Brand & Icon (`IvoryPlay CI`):** Custom Côte d'Ivoire ivory-wing controller icon (no Sony logos/trademarks), clean `ci.ivoryplay.companion` application ID, and visible unofficial disclaimer.
-3. **Zero Unofficial Account Scraping / Zero NPSSO:** Removed all unofficial Sony OAuth credentials and NPSSO cookie prompts so user accounts are never placed at risk.
-4. **Encrypted Storage & Backup Hardening:** Uses `flutter_secure_storage` (Android Keystore) for optional advanced LAN Wake credentials and enforces `android:allowBackup="false"` and `android:fullBackupContent="false"`.
-5. **Real Release Signing:** Configured with `android/key.properties` (gitignored) and a dedicated PKCS12 release keystore instead of the debug key.
-6. **Live Remote JSON Catalog (`data/catalog.json`):** FCFA/EUR/USD reference prices and bilingual guides update over the network with a visible `lastUpdated` date and offline cache fallback.
-7. **Honest Content Only:** Removed all fictional events and fake starter lobbies; replaced with verified Côte d'Ivoire console guides + direct link to the official PlayStation Blog.
-8. **Bilingual French & English (Flutter ARB):** Full `app_fr.arb` and `app_en.arb` translations with a 1-tap `FR / EN` toggle.
-9. **Clear UX for Wake & Remote Play:** Advanced hex Wake settings tucked inside an expandable "Advanced Settings (Optional)" panel, and upfront transparency that full PS5 controller & screen streaming launches your installed **PS Remote Play**, **Chiaki-ng**, or **PXPlay** app in 1 tap.
+- **Fixed PS5/PS4 DDP Wake-Up Protocol:** Parses up to 8-character hexadecimal registration keys (`regist_key`) into the decimal `user-credential` expected by Sony DDP, sends `client-type:vr`, and surfaces a clear localized error if the key is missing or invalid instead of sending zeros.
+- **Accurate Catalog (`data/catalog.json`):** Updated to **EA SPORTS FC™ 27**, set `discountPercent: 0` for all unverified promotions (honest MSRP reference prices only), and removed unsourced star ratings.
+- **100% Bilingual FR / EN Localization (ARB):** Moved all remaining Wake messages, console states, Remote Play app descriptions, and modal labels into `app_fr.arb` and `app_en.arb`.
+- **Persisted Currency & Strict Release Signing:** Selected currency (`XOF` / `EUR` / `USD`) persists across restarts; release builds fail fast if `android/key.properties` is missing instead of falling back to the debug key.
+- **Clean Repository (No APKs in Git):** Removed APK binaries from git history moving forward and added `.github/workflows/release-apk.yml` to build and attach signed split APKs to GitHub Releases.
 
-## Build from Source
+## Release Build & Signing Setup
+
+Create `android/key.properties` locally (gitignored — never commit keystores):
+
+```properties
+storePassword=<YOUR_STORE_PASSWORD>
+keyPassword=<YOUR_KEY_PASSWORD>
+keyAlias=<YOUR_KEY_ALIAS>
+storeFile=/path/to/ivoryplay-upload.jks
+```
+
+Then build split APKs:
 
 ```bash
 flutter pub get
 flutter gen-l10n
+flutter test
 flutter build apk --release --split-per-abi
 ```

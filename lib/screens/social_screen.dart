@@ -184,7 +184,7 @@ class SocialScreen extends StatelessWidget {
 
   void _openCreateSheet(BuildContext context, AppLocalizations l10n) {
     final titleCtrl = TextEditingController();
-    final gameCtrl = TextEditingController(text: 'EA SPORTS FC™ 26');
+    final gameCtrl = TextEditingController(text: 'EA SPORTS FC™ 27');
     final timeCtrl = TextEditingController(text: '20:00 GMT');
     String platform = 'PS5';
     String city = state.city;
@@ -215,17 +215,17 @@ class SocialScreen extends StatelessWidget {
               const SizedBox(height: 12),
               TextField(
                 controller: titleCtrl,
-                decoration: const InputDecoration(labelText: 'Session Title'),
+                decoration: InputDecoration(labelText: l10n.fieldSessionTitle),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: gameCtrl,
-                decoration: const InputDecoration(labelText: 'Game'),
+                decoration: InputDecoration(labelText: l10n.fieldGame),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: timeCtrl,
-                decoration: const InputDecoration(labelText: 'Kickoff / Time'),
+                decoration: InputDecoration(labelText: l10n.fieldKickoff),
               ),
               const SizedBox(height: 10),
               Row(
@@ -234,7 +234,7 @@ class SocialScreen extends StatelessWidget {
                     child: DropdownButtonFormField<String>(
                       initialValue: platform,
                       dropdownColor: PsColors.surface,
-                      decoration: const InputDecoration(labelText: 'Platform'),
+                      decoration: InputDecoration(labelText: l10n.fieldPlatform),
                       items: const [
                         DropdownMenuItem(value: 'PS5', child: Text('PS5')),
                         DropdownMenuItem(value: 'PS4', child: Text('PS4')),

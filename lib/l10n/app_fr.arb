@@ -12,13 +12,20 @@
   "remotePlayNoticeTitle": "Manette complète et diffusion d'écran",
   "remotePlayNoticeBody": "Le contrôle complet et le streaming d'écran PS5/PS4 utilisent une application dédiée (PS Remote Play, Chiaki-ng ou PXPlay) lancée en 1 clic depuis IvoryPlay CI.",
   "wakeConsole": "Allumer (Wake)",
+  "wakeShort": "Réveil",
   "wakingConsole": "Réveil...",
   "scanWifi": "Scanner Wi-Fi",
   "scanning": "Scan...",
   "downloadToConsole": "Télécharger sur console",
   "officialWebLibrary": "Bibliothèque Web officielle",
   "remoteControlSub": "Réveil Wi-Fi & Remote Play",
-  "trophiesTitle": "Suivi des Trophées",
+  "trophiesTitle": "Trophées",
+  "trophiesTotalCount": "{count} au total",
+  "@trophiesTotalCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "localTrackerBadge": "SUIVI LOCAL",
   "myTrackedGames": "Mes jeux récents",
   "popularInCi": "Populaires en Côte d'Ivoire",
@@ -32,7 +39,7 @@
   "cancel": "Annuler",
   "language": "Langue",
   "pricesTitle": "Prix Store · CI",
-  "pricesSubtitle": "Prix estimés FR & US convertis en FCFA (XOF)",
+  "pricesSubtitle": "Prix de référence FR & US convertis en FCFA (XOF)",
   "lastUpdated": "Catalogue mis à jour : {date}",
   "@lastUpdated": {
     "placeholders": {
@@ -66,12 +73,55 @@
   "done": "Fermer",
   "noConsoleFound": "Aucune console détectée",
   "scanPrompt": "Connectez votre téléphone et votre PS5/PS4 au même Wi-Fi, puis appuyez sur Scanner Wi-Fi.",
+  "consoleStatusAwake": "Allumée / En ligne",
+  "consoleStatusStandby": "Mode repos",
+  "consoleStatusManual": "Enregistrée (appuyez sur Scanner)",
+  "consoleRunningApp": "En cours : {app}",
+  "@consoleRunningApp": {
+    "placeholders": {
+      "app": { "type": "String" }
+    }
+  },
+  "wakeSentMsg": "Signal de réveil envoyé à {name} ({ip}).",
+  "@wakeSentMsg": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "ip": { "type": "String" }
+    }
+  },
+  "wakeInvalidKeyMsg": "Clé Wake invalide ou manquante (saisissez votre regist_key hex de 8 caractères max dans Paramètres avancés, ou réveillez directement depuis Chiaki-ng).",
+  "wakeNetworkErrorMsg": "Impossible de joindre la console en Wi-Fi : {error}",
+  "@wakeNetworkErrorMsg": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "remoteChiakiSub": "Contrôle PS5/PS4 gratuit & open-source + streaming 1080p (compatible CI)",
+  "remoteChiakiBadge": "Recommandé · Gratuit",
+  "remotePxplaySub": "Application tierce complète avec DualSense et commandes tactiles",
+  "remotePxplayBadge": "Remote Pro",
+  "remoteSonySub": "Client officiel Sony Remote Play (si déjà installé sur votre téléphone)",
+  "remoteSonyBadge": "Sony Officiel",
   "advancedSettingsTitle": "Paramètres avancés (Optionnel)",
-  "advancedSettingsSub": "IP manuelle & clé Wake chiffrée",
-  "advancedHexExplain": "Certaines consoles demandent une clé Wake (16 caractères hex) pour sortir du mode repos en LAN. Les utilisateurs normaux peuvent laisser ce champ vide ; s'il est saisi, il est chiffré localement via Android Keystore.",
+  "advancedSettingsSub": "IP manuelle & clé Wake hex (8 car. max) chiffrée",
+  "advancedHexExplain": "Le réveil d'une PS5/PS4 en LAN nécessite votre clé d'enregistrement console (8 caractères hexadécimaux maximum, ex. regist_key de Chiaki-ng). Elle est chiffrée localement via Android Keystore. Si vous ne l'avez pas, réveillez simplement la console directement dans Chiaki-ng.",
   "consoleIpLabel": "Adresse IP console (ex : 192.168.1.45)",
   "consoleNameLabel": "Nom de la console (optionnel)",
-  "wakeCredLabel": "Clé Wake chiffrée (hex optionnel)",
+  "wakeCredLabel": "Clé Wake chiffrée (8 car. hex max)",
+  "fieldConsoleType": "Type",
+  "fieldStatus": "Statut",
+  "fieldHours": "Heures",
+  "fieldTrophies": "Trophées (/{total})",
+  "@fieldTrophies": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+  "fieldPlatinum": "Platine débloqué",
+  "fieldSessionTitle": "Titre de la session",
+  "fieldGame": "Jeu",
+  "fieldKickoff": "Heure / Rendez-vous",
+  "fieldPlatform": "Plateforme",
   "saveConsole": "Enregistrer",
   "probeIp": "Tester l'IP",
   "installedBadge": "Installée",

@@ -1,20 +1,19 @@
 import 'dart:convert';
-import 'dart:typed_data';
 import 'package:flutter/services.dart';
 
+enum RemoteAppId { chiaki, pxplay, remoteplay }
+
 class RemotePlayAppInfo {
+  final RemoteAppId id;
   final String name;
-  final String subtitle;
   final List<String> packageCandidates;
   final String downloadUrl;
-  final String badge;
 
   const RemotePlayAppInfo({
+    required this.id,
     required this.name,
-    required this.subtitle,
     required this.packageCandidates,
     required this.downloadUrl,
-    required this.badge,
   });
 }
 
@@ -23,29 +22,26 @@ class RemoteAppLauncher {
 
   static const List<RemotePlayAppInfo> ps5RemoteApps = [
     RemotePlayAppInfo(
+      id: RemoteAppId.chiaki,
       name: 'Chiaki-ng',
-      subtitle: 'Free & open-source PS5/PS4 full controller + 1080p stream (works in CI)',
       packageCandidates: [
         'io.github.streetpea.chiaking',
         'com.metallic.chiaki',
         'com.metallic.chiaki.debug',
       ],
       downloadUrl: 'https://github.com/streetpea/chiaki-ng/releases/latest',
-      badge: 'Recommended · Free',
     ),
     RemotePlayAppInfo(
+      id: RemoteAppId.pxplay,
       name: 'PXPlay (PSPlay)',
-      subtitle: 'Pro third-party PS5 DualSense & touchscreen remote controller',
       packageCandidates: ['psplay.grill.com'],
       downloadUrl: 'https://streamingdv.com/shop-list-ns.php',
-      badge: 'Pro Remote',
     ),
     RemotePlayAppInfo(
+      id: RemoteAppId.remoteplay,
       name: 'PS Remote Play',
-      subtitle: 'Official Sony Remote Play client (if installed on your device)',
       packageCandidates: ['com.playstation.remoteplay'],
       downloadUrl: 'https://www.playstation.com/remote-play/',
-      badge: 'Official Sony',
     ),
   ];
 
@@ -77,8 +73,7 @@ class RemoteAppLauncher {
   }
 
   /// Converts a numeric PSN Account ID (uint64 string) into the exact
-  /// Base64 little-endian 8-byte Account ID required by Chiaki / Chiaki-ng
-  /// when registering a PS5 or PS4.
+  /// Base64 little-endian 8-byte Account ID required by Chiaki / Chiaki-ng.
   static String? computeChiakiAccountId(String numericAccountId) {
     final cleaned = numericAccountId.trim();
     if (cleaned.isEmpty) return null;

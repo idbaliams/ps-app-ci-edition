@@ -1,7 +1,7 @@
 name: ps_app_ci_edition
 description: "IvoryPlay CI — Unofficial console gaming companion app for Côte d'Ivoire."
 publish_to: 'none'
-version: 2.0.0+4
+version: 2.0.1+5
 
 environment:
   sdk: ^3.14.0

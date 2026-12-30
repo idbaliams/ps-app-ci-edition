@@ -292,7 +292,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               DropdownButtonFormField<String>(
                 initialValue: status,
                 dropdownColor: PsColors.surface,
-                decoration: const InputDecoration(labelText: 'Status'),
+                decoration: InputDecoration(labelText: l10n.fieldStatus),
                 items: [
                   DropdownMenuItem(value: 'playing', child: Text(l10n.statusPlaying)),
                   DropdownMenuItem(value: 'owned', child: Text(l10n.statusOwned)),
@@ -313,7 +313,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     child: TextField(
                       controller: hoursCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Hours'),
+                      decoration: InputDecoration(labelText: l10n.fieldHours),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -322,7 +322,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       controller: earnedCtrl,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
-                        labelText: 'Trophies (/${g.trophiesTotal})',
+                        labelText: l10n.fieldTrophies(g.trophiesTotal),
                       ),
                     ),
                   ),
@@ -330,9 +330,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text(
-                  'Platinum',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                title: Text(
+                  l10n.fieldPlatinum,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
                 value: plat,
                 activeThumbColor: PsColors.ciOrange,
@@ -371,7 +371,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                 ),
                             trophiesTotal: g.trophiesTotal,
                             platinum: plat,
-                            rating: g.rating,
                             accentFrom: g.accentFrom,
                             accentTo: g.accentTo,
                             updatedAt: DateTime.now().toIso8601String(),

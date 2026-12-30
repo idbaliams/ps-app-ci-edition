@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../l10n/app_localizations.dart';
 import '../models/ps_models.dart';
 import '../services/app_state.dart';
+import '../services/console_discovery_service.dart';
 import '../services/remote_app_launcher.dart';
 import '../theme/ps_theme.dart';
 import '../widgets/ps_widgets.dart';
@@ -61,16 +62,47 @@ class _ConsoleControlScreenState extends State<ConsoleControlScreen> {
     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   }
 
-  Future<void> _wakeAndRefresh(DiscoveredConsole console) async {
+  Future<void> _wakeAndRefresh(
+    DiscoveredConsole console,
+    AppLocalizations l10n,
+  ) async {
     setState(() => _waking = true);
-    final msg = await widget.state.wakeConsole(console);
+    final result = await widget.state.wakeConsole(console);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(localizedWakeMessage(result, console, l10n)),
+        ),
+      );
     }
-    await Future<void>.delayed(const Duration(seconds: 3));
-    await widget.state.scanForConsoles(directIp: console.ip);
+    if (result.status == WakeResultStatus.sent) {
+      await Future<void>.delayed(const Duration(seconds: 3));
+      await widget.state.scanForConsoles(directIp: console.ip);
+    }
     if (mounted) {
       setState(() => _waking = false);
+    }
+  }
+
+  String _remoteAppSubtitle(RemoteAppId id, AppLocalizations l10n) {
+    switch (id) {
+      case RemoteAppId.chiaki:
+        return l10n.remoteChiakiSub;
+      case RemoteAppId.pxplay:
+        return l10n.remotePxplaySub;
+      case RemoteAppId.remoteplay:
+        return l10n.remoteSonySub;
+    }
+  }
+
+  String _remoteAppBadge(RemoteAppId id, AppLocalizations l10n) {
+    switch (id) {
+      case RemoteAppId.chiaki:
+        return l10n.remoteChiakiBadge;
+      case RemoteAppId.pxplay:
+        return l10n.remotePxplayBadge;
+      case RemoteAppId.remoteplay:
+        return l10n.remoteSonyBadge;
     }
   }
 
@@ -163,7 +195,7 @@ class _ConsoleControlScreenState extends State<ConsoleControlScreen> {
                               const SizedBox(height: 3),
                               Text(
                                 console != null
-                                    ? '${console.ip} · ${console.statusText}'
+                                    ? '${console.ip} · ${localizedConsoleStatus(console, l10n)}'
                                     : l10n.scanPrompt,
                                 style: TextStyle(
                                   fontSize: 12,
@@ -176,7 +208,7 @@ class _ConsoleControlScreenState extends State<ConsoleControlScreen> {
                                   console.runningAppName.isNotEmpty) ...[
                                 const SizedBox(height: 2),
                                 Text(
-                                  console.runningAppName,
+                                  l10n.consoleRunningApp(console.runningAppName),
                                   style: const TextStyle(
                                     fontSize: 11.5,
                                     color: Colors.white70,
@@ -195,7 +227,7 @@ class _ConsoleControlScreenState extends State<ConsoleControlScreen> {
                           child: FilledButton.icon(
                             onPressed: (console == null || _waking)
                                 ? null
-                                : () => _wakeAndRefresh(console),
+                                : () => _wakeAndRefresh(console, l10n),
                             style: FilledButton.styleFrom(
                               backgroundColor: PsColors.ciGreen,
                               foregroundColor: Colors.white,
@@ -279,7 +311,7 @@ class _ConsoleControlScreenState extends State<ConsoleControlScreen> {
 
               const SizedBox(height: 18),
 
-              // ────────── 2. Full Controller & Remote Play Launchers (Point 13) ──────────
+              // ────────── 2. Full Controller & Remote Play Launchers ──────────
               Text(
                 l10n.remotePlayNoticeTitle,
                 style: const TextStyle(
@@ -363,7 +395,9 @@ class _ConsoleControlScreenState extends State<ConsoleControlScreen> {
                                     borderRadius: BorderRadius.circular(99),
                                   ),
                                   child: Text(
-                                    isInstalled ? l10n.installedBadge : app.badge,
+                                    isInstalled
+                                        ? l10n.installedBadge
+                                        : _remoteAppBadge(app.id, l10n),
                                     style: TextStyle(
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.w800,
@@ -377,7 +411,7 @@ class _ConsoleControlScreenState extends State<ConsoleControlScreen> {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              app.subtitle,
+                              _remoteAppSubtitle(app.id, l10n),
                               style: const TextStyle(
                                 fontSize: 11.5,
                                 color: PsColors.textMuted,
@@ -426,7 +460,7 @@ class _ConsoleControlScreenState extends State<ConsoleControlScreen> {
 
               const SizedBox(height: 10),
 
-              // ────────── 3. Expandable Advanced Settings (Point 6 & 12) ──────────
+              // ────────── 3. Expandable Advanced Settings (Encrypted 8-hex key) ──────────
               Container(
                 decoration: BoxDecoration(
                   color: PsColors.card,
@@ -491,7 +525,9 @@ class _ConsoleControlScreenState extends State<ConsoleControlScreen> {
                             onChanged: (v) {
                               if (v != null) setState(() => _manualType = v);
                             },
-                            decoration: const InputDecoration(labelText: 'Type'),
+                            decoration: InputDecoration(
+                              labelText: l10n.fieldConsoleType,
+                            ),
                           ),
                         ),
                       ],
@@ -506,6 +542,7 @@ class _ConsoleControlScreenState extends State<ConsoleControlScreen> {
                     const SizedBox(height: 8),
                     TextField(
                       controller: _wakeCredCtrl,
+                      maxLength: 8,
                       obscureText: true,
                       decoration: InputDecoration(
                         labelText: l10n.wakeCredLabel,
@@ -523,7 +560,7 @@ class _ConsoleControlScreenState extends State<ConsoleControlScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     Row(
                       children: [
                         Expanded(
@@ -636,7 +673,6 @@ class _ConsoleControlScreenState extends State<ConsoleControlScreen> {
 
               const SizedBox(height: 16),
 
-              // ────────── 4. One-Time PS5 Setup Checklist ──────────
               Container(
                 padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(

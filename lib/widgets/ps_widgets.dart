@@ -1,9 +1,35 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../models/ps_models.dart';
+import '../services/console_discovery_service.dart';
 import '../theme/ps_theme.dart';
 
-/// Signature PlayStation DualSense lightbar glowing in Côte d'Ivoire flag colors.
+String localizedConsoleStatus(
+  DiscoveredConsole console,
+  AppLocalizations l10n,
+) {
+  if (console.isAwake) return l10n.consoleStatusAwake;
+  if (console.isManual) return l10n.consoleStatusManual;
+  return l10n.consoleStatusStandby;
+}
+
+String localizedWakeMessage(
+  WakeResult result,
+  DiscoveredConsole console,
+  AppLocalizations l10n,
+) {
+  switch (result.status) {
+    case WakeResultStatus.sent:
+      return l10n.wakeSentMsg(console.hostName, console.ip);
+    case WakeResultStatus.invalidOrMissingKey:
+      return l10n.wakeInvalidKeyMsg;
+    case WakeResultStatus.networkError:
+      return l10n.wakeNetworkErrorMsg(result.errorDetail ?? 'UDP');
+  }
+}
+
+/// Signature lightbar glowing in Côte d'Ivoire flag colors.
 class CiLightbar extends StatelessWidget {
   final double height;
   const CiLightbar({super.key, this.height = 2.5});
@@ -20,58 +46,6 @@ class CiLightbar extends StatelessWidget {
   }
 }
 
-class CiFlagBadge extends StatelessWidget {
-  final String label;
-  const CiFlagBadge({super.key, this.label = 'CI Edition'});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(2),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ColoredBox(
-                  color: PsColors.ciOrange,
-                  child: SizedBox(width: 5, height: 10),
-                ),
-                ColoredBox(
-                  color: PsColors.ciWhite,
-                  child: SizedBox(width: 5, height: 10),
-                ),
-                ColoredBox(
-                  color: PsColors.ciGreen,
-                  child: SizedBox(width: 5, height: 10),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Official PlayStation App style circular icon button used in top app bar.
 class PsCircleIconBtn extends StatelessWidget {
   final IconData icon;
   final String tooltip;
@@ -151,6 +125,7 @@ class TrophySummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final total = platinum + gold + silver + bronze;
     final pct = progress > 0 ? progress : ((total * 13) % 85) + 12;
 
@@ -198,37 +173,17 @@ class TrophySummaryCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Text(
-                      'Trophies',
-                      style: TextStyle(
+                    Text(
+                      l10n.trophiesTitle,
+                      style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
                         color: Colors.white,
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    if (isRealSynced)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: PsColors.ciGreen.withValues(alpha: 0.22),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: const Text(
-                          'PSN LIVE',
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
-                            color: PsColors.ciGreenBright,
-                          ),
-                        ),
-                      ),
                     const Spacer(),
                     Text(
-                      '$total total',
+                      l10n.trophiesTotalCount(total),
                       style: const TextStyle(
                         fontSize: 11.5,
                         color: PsColors.textMuted,
@@ -388,9 +343,9 @@ class GameBoxArt extends StatelessWidget {
                 Row(
                   children: [
                     if (category == 'psplus')
-                      _chip('PS PLUS', const Color(0xFFFACC15), Colors.black)
+                      _chip('PLUS', const Color(0xFFFACC15), Colors.black)
                     else if (category == 'card')
-                      _chip('PSN CARD', Colors.white, Colors.black)
+                      _chip('CARD', Colors.white, Colors.black)
                     else ...[
                       if (platforms.contains('PS5'))
                         _chip('PS5', Colors.white, Colors.black),
@@ -480,6 +435,7 @@ class ConsoleTileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final statusColor =
         console.isAwake ? PsColors.ciGreenBright : PsColors.ciOrange;
 
@@ -549,7 +505,7 @@ class ConsoleTileCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '${console.ip} · ${console.statusText}',
+                  '${console.ip} · ${localizedConsoleStatus(console, l10n)}',
                   style: TextStyle(
                     fontSize: 11.5,
                     color: statusColor,
@@ -559,7 +515,7 @@ class ConsoleTileCard extends StatelessWidget {
                 if (console.runningAppName.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
-                    'Running: ${console.runningAppName}',
+                    l10n.consoleRunningApp(console.runningAppName),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -582,9 +538,9 @@ class ConsoleTileCard extends StatelessWidget {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             icon: const Icon(Icons.power_settings_new_rounded, size: 15),
-            label: const Text(
-              'Wake',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+            label: Text(
+              l10n.wakeShort,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
             ),
           ),
           if (onRemove != null) ...[

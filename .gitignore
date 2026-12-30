@@ -27,6 +27,11 @@ migrate_working_dir/
 .pub/
 /build/
 
+# Built binaries (upload APKs to GitHub Releases, never commit into git)
+releases/
+*.apk
+*.aab
+
 # Signing secrets (NEVER commit private keys or passwords)
 android/key.properties
 *.jks
